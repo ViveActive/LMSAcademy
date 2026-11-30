@@ -52,7 +52,7 @@ export default async function CertificatePage({ params }: { params: Promise<{ co
                 <div className="sig"><div className="val">{formatDateNl(c.issued_at)}</div><div className="line">Datum</div><div className="role">van afronding</div></div>
                 {/* eslint-disable-next-line @next/next/no-img-element -- moet ook in de printversie scherp blijven */}
                 <img className="cert-logo" src="/logo-groot.png" alt="Mastertrainer Academy" />
-                <div className="sig"><div className="val" /><div className="line">Maarten</div><div className="role">Mastertrainer Academy</div></div>
+                <div className="sig"><div className="val" /><div className="line">Maarten Schaapherder</div><div className="role">Principal, Mastertrainer Academy</div></div>
               </div>
             </div>
             <div className="certno">Certificaatnummer {c.code}</div>
