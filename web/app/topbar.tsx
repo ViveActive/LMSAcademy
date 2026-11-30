@@ -10,6 +10,7 @@ export default function Topbar({ email, admin = false }: { email: string; admin?
       </Link>
       <nav>
         <Link href="/opleidingen">Opleidingen</Link>
+        <Link href="/kanalen">Community</Link>
         {admin && <Link href="/beheer">Beheer</Link>}
         <Link href="/wachtwoord">Wachtwoord</Link>
         <form action="/uitloggen" method="post">
