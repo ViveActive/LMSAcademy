@@ -30,10 +30,11 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
   const progress = tracking ? await myProgress(supabase, [id]) : [];
   const isDone = progress.some((p) => p.completed_at);
 
-  let pdfUrl: string | null = null;
-  if (lesson.kind === "pdf" && lesson.file_path) {
+  // Hoofdbestand van de les (pdf, afbeelding of audio): tijdelijke link uit de privé-bucket.
+  let fileUrl: string | null = null;
+  if (["pdf", "afbeelding", "audio"].includes(lesson.kind) && lesson.file_path) {
     const { data } = await supabase.storage.from(PDF_BUCKET).createSignedUrl(lesson.file_path, 60 * 60);
-    pdfUrl = data?.signedUrl ?? null;
+    fileUrl = data?.signedUrl ?? null;
   }
   // Afbeeldingen en audio in de tekst: tijdelijke links, net als de pdf.
   const blocks = bodyBlocks(lesson.body, lesson.id);
@@ -66,9 +67,26 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
             <p className="card muted">De video van deze les is nog niet beschikbaar.</p>
           ))}
 
+        {lesson.kind === "afbeelding" &&
+          (fileUrl ? (
+            <figure className="lesson-media">
+              {/* eslint-disable-next-line @next/next/no-img-element -- tijdelijke link uit Supabase Storage */}
+              <img src={fileUrl} alt={lesson.title} />
+            </figure>
+          ) : (
+            <p className="card muted">De afbeelding van deze les is nog niet beschikbaar.</p>
+          ))}
+
+        {lesson.kind === "audio" &&
+          (fileUrl ? (
+            <div className="card lesson-media"><audio controls preload="metadata" src={fileUrl} /></div>
+          ) : (
+            <p className="card muted">Het audiofragment van deze les is nog niet beschikbaar.</p>
+          ))}
+
         {lesson.kind === "pdf" &&
-          (pdfUrl ? (
-            <p><a className="btn" href={pdfUrl} target="_blank" rel="noopener noreferrer">Open de pdf</a></p>
+          (fileUrl ? (
+            <p><a className="btn" href={fileUrl} target="_blank" rel="noopener noreferrer">Open de pdf</a></p>
           ) : (
             <p className="card muted">Het document van deze les is nog niet beschikbaar.</p>
           ))}

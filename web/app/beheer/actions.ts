@@ -3,11 +3,12 @@
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin";
 import { nextPosition, slugId, swapTarget } from "@/lib/admin-utils";
+import { LESSON_KINDS } from "@/lib/lesson-utils";
 
 // Alle beheeracties. requireAdmin stuurt niet-beheerders weg; de database (RLS) controleert het opnieuw.
 
 const UUID = /^[0-9a-f-]{36}$/i;
-const KINDS = ["video", "tekst", "pdf"] as const;
+const KINDS = LESSON_KINDS;
 
 function text(fd: FormData, key: string, max = 200): string {
   return String(fd.get(key) ?? "").trim().slice(0, max);

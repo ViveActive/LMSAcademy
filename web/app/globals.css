@@ -238,3 +238,6 @@ h1 { color: var(--navy); }
   body::after { width: 320px; height: 320px; right: -80px; bottom: -80px; }
   .brand span { display: none; }
 }
+.lesson-media { margin: 16px 0; }
+figure.lesson-media img { display: block; max-width: 100%; height: auto; border-radius: 12px; box-shadow: var(--shadow); }
+.lesson-media audio { display: block; width: 100%; }
