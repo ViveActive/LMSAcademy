@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import Topbar from "../../../topbar";
 import MoveButtons from "../../move-buttons";
 import CoverUpload from "./cover-upload";
-import { adminCourse, requireAdmin } from "@/lib/admin";
+import { createExam } from "../../toets-actions";
+import { adminCourse, adminExamForCourse, requireAdmin } from "@/lib/admin";
 import { KIND_LABEL, orderLessons, type LessonRow } from "@/lib/lesson-utils";
 import {
   createLesson, createModule, deleteModule, moveLesson, moveModule, setCourseAccess, updateCourse, updateModule,
@@ -21,6 +22,7 @@ export default async function AdminCoursePage({
   const data = await adminCourse(supabase, decodeURIComponent(id));
   if (!data) notFound();
   const { course, modules, lessons, groups, access } = data;
+  const exam = await adminExamForCourse(supabase, course.id);
 
   return (
     <>
@@ -122,6 +124,23 @@ export default async function AdminCoursePage({
             </section>
           </>
         )}
+
+        <h2 className="section-title">Toets en certificaat</h2>
+        <section className="card section">
+          {exam ? (
+            <p>
+              <Link href={`/beheer/toets/${exam.id}`}>{exam.title}</Link>{" "}
+              <span className="badge">{exam.published ? "Gepubliceerd" : "Concept"}</span>{" "}
+              <span className="muted small">geslaagd vanaf {exam.pass_pct}%, daarna automatisch een certificaat</span>
+            </p>
+          ) : (
+            <form action={createExam}>
+              <input type="hidden" name="course_id" value={course.id} />
+              <p className="muted">Nog geen toets. Met een toets kunnen deelnemers een certificaat halen.</p>
+              <button type="submit">Toets toevoegen</button>
+            </form>
+          )}
+        </section>
       </main>
     </>
   );

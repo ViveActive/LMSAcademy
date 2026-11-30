@@ -89,3 +89,42 @@ export async function adminLesson(sb: SupabaseClient, id: string) {
   if (error) throw error;
   return data as (AdminLesson & { modules: { id: string; name: string; course_id: string } }) | null;
 }
+
+// Toetsen ------------------------------------------------------------------
+
+export type AdminExam = { id: string; course_id: string; title: string; intro: string | null; pass_pct: number; published: boolean };
+export type AdminOption = { id: string; question_id: string; position: number; label: string; image_path: string | null; correct: boolean };
+export type AdminQuestion = { id: string; position: number; kind: "meerkeuze" | "waar_onwaar"; prompt: string; image_path: string | null; options: AdminOption[] };
+export type AdminAttempt = {
+  id: string; submitted_at: string; score_pct: number; passed: boolean;
+  members: { first_name: string | null; last_name: string | null; email: string | null } | null;
+};
+
+export async function adminExamForCourse(sb: SupabaseClient, courseId: string) {
+  const { data } = await sb.from("exams").select("id, title, published, pass_pct").eq("course_id", courseId).maybeSingle();
+  return data as { id: string; title: string; published: boolean; pass_pct: number } | null;
+}
+
+export async function adminExam(sb: SupabaseClient, id: string) {
+  const { data: exam } = await sb.from("exams").select("id, course_id, title, intro, pass_pct, published").eq("id", id).maybeSingle();
+  if (!exam) return null;
+  const [course, qs, atts] = await Promise.all([
+    sb.from("courses").select("id, name").eq("id", exam.course_id).maybeSingle(),
+    sb.from("exam_questions").select("id, position, kind, prompt, image_path").eq("exam_id", id).order("position").order("id"),
+    sb.from("exam_attempts").select("id, submitted_at, score_pct, passed, members(first_name, last_name, email)")
+      .eq("exam_id", id).order("submitted_at", { ascending: false }).limit(200),
+  ]);
+  const qIds = (qs.data ?? []).map((q) => q.id);
+  const { data: opts } = qIds.length
+    ? await sb.from("exam_options").select("id, question_id, position, label, image_path, correct").in("question_id", qIds).order("position")
+    : { data: [] as AdminOption[] };
+  const questions = (qs.data ?? []).map((q) => ({
+    ...q, options: (opts ?? []).filter((o) => o.question_id === q.id),
+  })) as AdminQuestion[];
+  return {
+    exam: exam as AdminExam,
+    course: course.data as { id: string; name: string } | null,
+    questions,
+    attempts: (atts.data ?? []) as unknown as AdminAttempt[],
+  };
+}
