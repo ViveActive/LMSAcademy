@@ -18,7 +18,7 @@ export default async function CoursesPage() {
 
   return (
     <>
-      <Topbar email={email} />
+      <Topbar email={email} admin={admin} />
       <main>
         <h1>Mijn opleidingen</h1>
         <p className="sub">Ingelogd als {email}</p>

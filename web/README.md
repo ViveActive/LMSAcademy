@@ -22,3 +22,9 @@ Maak een tweede Vercel-project op deze repository met **Root Directory** `web` e
 
 Met wachtwoord, of met een inloglink per e-mail (alleen voor bestaande gebruikers). Na een inloglink kom je
 op `/wachtwoord` om een wachtwoord te kiezen. Wie niet is ingelogd, wordt door `proxy.ts` naar `/inloggen` gestuurd.
+
+## Beheer
+
+Beheerders (e-mailadres in de tabel `admins`) zien in de menubalk **Beheer** (`/beheer`). Daar maak je opleidingen,
+modules en lessen aan, zet je ze op gepubliceerd en kies je welke groepen toegang hebben. Pdf's gaan rechtstreeks
+vanuit de browser naar de privé-bucket `lesstof` in Supabase Storage (migratie `0008_beheer.sql`).
