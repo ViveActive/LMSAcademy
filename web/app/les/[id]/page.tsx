@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Topbar from "../../topbar";
 import { requireUser } from "@/lib/user";
 import { getCourse, getLesson, myProgress } from "@/lib/academy";
-import { nextLesson, orderLessons, paragraphs, videoEmbedUrl } from "@/lib/lesson-utils";
+import { bodyBlocks, nextLesson, orderLessons, videoEmbedUrl } from "@/lib/lesson-utils";
 import { completeLesson } from "./actions";
 
 export const instant = false;
@@ -35,6 +35,14 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
     const { data } = await supabase.storage.from(PDF_BUCKET).createSignedUrl(lesson.file_path, 60 * 60);
     pdfUrl = data?.signedUrl ?? null;
   }
+  // Afbeeldingen en audio in de tekst: tijdelijke links, net als de pdf.
+  const blocks = bodyBlocks(lesson.body, lesson.id);
+  const mediaPaths = blocks.flatMap((b) => (b.type === "p" ? [] : [b.path]));
+  const mediaUrls = new Map<string, string>();
+  if (mediaPaths.length) {
+    const { data } = await supabase.storage.from(PDF_BUCKET).createSignedUrls(mediaPaths, 60 * 60);
+    for (const r of data ?? []) if (r.path && r.signedUrl) mediaUrls.set(r.path, r.signedUrl);
+  }
   const embed = lesson.kind === "video" ? videoEmbedUrl(lesson.video_id, BUNNY_LIBRARY_ID) : null;
 
   return (
@@ -65,15 +73,32 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
             <p className="card muted">Het document van deze les is nog niet beschikbaar.</p>
           ))}
 
-        {paragraphs(lesson.body).length > 0 && (
+        {blocks.length > 0 && (
           <div className="card body">
-            {paragraphs(lesson.body).map((lines, i) => (
-              <p key={i}>
-                {lines.map((l, j) => (
-                  <span key={j}>{j > 0 && <br />}{l}</span>
-                ))}
-              </p>
-            ))}
+            {blocks.map((b, i) =>
+              b.type === "audio" ? (
+                mediaUrls.has(b.path) ? (
+                  <figure key={i}>
+                    <audio controls preload="metadata" src={mediaUrls.get(b.path)} />
+                    {b.alt && <figcaption>{b.alt}</figcaption>}
+                  </figure>
+                ) : null
+              ) : b.type === "img" ? (
+                mediaUrls.has(b.path) ? (
+                  <figure key={i}>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- tijdelijke link uit Supabase Storage */}
+                    <img src={mediaUrls.get(b.path)} alt={b.alt} loading="lazy" />
+                    {b.alt && <figcaption>{b.alt}</figcaption>}
+                  </figure>
+                ) : null
+              ) : (
+                <p key={i}>
+                  {b.lines.map((l, j) => (
+                    <span key={j}>{j > 0 && <br />}{l}</span>
+                  ))}
+                </p>
+              ),
+            )}
           </div>
         )}
 

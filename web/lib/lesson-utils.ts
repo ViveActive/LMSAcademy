@@ -63,6 +63,30 @@ export function paragraphs(body: string | null): string[][] {
     .filter((lines) => lines.some((l) => l.trim() !== ""));
 }
 
+// Lestekst als blokken: alinea's, afbeeldingen en audio. Een bestand staat als ![bijschrift](pad) op een eigen
+// alinea en moet in de map van deze les staan, zodat een les nooit bestanden van een andere les toont.
+// De extensie bepaalt of het een afbeelding of audio is.
+export type BodyBlock =
+  | { type: "p"; lines: string[] }
+  | { type: "img"; path: string; alt: string }
+  | { type: "audio"; path: string; alt: string };
+
+const AUDIO_EXT = /\.(mp3|m4a|wav|ogg)$/i;
+const IMAGE_EXT = /\.(jpg|jpeg|png|webp|gif)$/i;
+
+const IMAGE_LINE = /^!\[([^\]]*)\]\((lessen\/[\w\-./]+)\)$/;
+
+export function bodyBlocks(body: string | null, lessonId: string): BodyBlock[] {
+  return paragraphs(body).map((lines): BodyBlock => {
+    const m = lines.length === 1 ? IMAGE_LINE.exec(lines[0].trim()) : null;
+    if (m && m[2].startsWith(`lessen/${lessonId}/`) && !m[2].includes("..")) {
+      if (AUDIO_EXT.test(m[2])) return { type: "audio", path: m[2], alt: m[1].trim() };
+      if (IMAGE_EXT.test(m[2])) return { type: "img", path: m[2], alt: m[1].trim() };
+    }
+    return { type: "p", lines };
+  });
+}
+
 // Volgorde: modules op positie, daarbinnen lessen op positie.
 export function orderLessons(modules: ModuleRow[], lessons: LessonRow[]): LessonRow[] {
   const modPos = new Map(modules.map((m, i) => [m.id, [m.position ?? Number.MAX_SAFE_INTEGER, i] as const]));

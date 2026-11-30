@@ -13,11 +13,11 @@ export function slugId(name: string, suffix: string): string {
   return `${base || "item"}-${suffix}`;
 }
 
-// Opslagpad voor een pdf bij een les: veilige bestandsnaam, uniek door het tijdstip.
-export function lessonFilePath(lessonId: string, fileName: string, now: number): string {
+// Opslagpad voor een bestand bij een les: veilige bestandsnaam, uniek door het tijdstip.
+export function lessonFilePath(lessonId: string, fileName: string, now: number, ext = "pdf"): string {
   const stem = fileName.replace(/\.[a-z0-9]{1,5}$/i, "");
   const safe = slugId(stem, String(now)).replace(/^item-/, "bestand-");
-  return `lessen/${lessonId}/${safe}.pdf`;
+  return `lessen/${lessonId}/${safe}.${ext}`;
 }
 
 // Nieuwe positie achteraan een lijst.
@@ -31,4 +31,27 @@ export function swapTarget<T extends { id: string }>(items: T[], id: string, dir
   if (i < 0) return null;
   const j = dir === "op" ? i - 1 : i + 1;
   return j >= 0 && j < items.length ? items[j] : null;
+}
+
+// Afbeeldingen en audio die je in een les kunt zetten, met de extensie voor het opslagpad.
+export const IMAGE_TYPES: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/gif": "gif",
+};
+export const AUDIO_TYPES: Record<string, string> = {
+  "audio/mpeg": "mp3",
+  "audio/mp4": "m4a",
+  "audio/x-m4a": "m4a",
+  "audio/wav": "wav",
+  "audio/x-wav": "wav",
+  "audio/ogg": "ogg",
+};
+export const MEDIA_TYPES: Record<string, string> = { ...IMAGE_TYPES, ...AUDIO_TYPES };
+
+// Tekst die een afbeelding in de lestekst zet, als losse alinea.
+export function imageMarkup(path: string, alt: string): string {
+  const clean = alt.replace(/[\[\]\n]/g, " ").trim();
+  return `![${clean}](${path})`;
 }
