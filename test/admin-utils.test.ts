@@ -28,3 +28,9 @@ test("swapTarget vindt de buur", () => {
   assert.equal(swapTarget(items, "c", "neer"), null);
   assert.equal(swapTarget(items, "x", "op"), null);
 });
+
+test("afbeeldingen krijgen een eigen extensie en opmaak", async () => {
+  const { imageMarkup } = await import("../web/lib/admin-utils.ts");
+  assert.equal(lessonFilePath("L1", "Foto.JPG", 7, "jpg"), "lessen/L1/foto-7.jpg");
+  assert.equal(imageMarkup("lessen/L1/a.jpg", "Een [rare]\nnaam"), "![Een  rare  naam](lessen/L1/a.jpg)");
+});

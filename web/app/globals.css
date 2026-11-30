@@ -176,3 +176,10 @@ button.icon { margin: 0; padding: 2px 8px; background: none; color: var(--text);
 .move { display: flex; gap: 4px; margin-left: auto; }
 .tools .move { margin-left: 0; }
 .lessons li .badge { flex: none; }
+.image-upload { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 8px; }
+.image-upload .note, .image-upload .msg { margin: 0; flex-basis: 100%; }
+label.secondary-btn { display: inline-block; margin: 0; padding: 8px 14px; font-weight: 600; color: var(--accent); background: none; border: 1px solid var(--accent); border-radius: 8px; cursor: pointer; }
+.body figure { margin: 16px 0; }
+.body img { display: block; max-width: 100%; height: auto; border-radius: 8px; }
+.body figcaption { margin-top: 6px; font-size: 14px; color: var(--muted); }
+.body audio { display: block; width: 100%; }

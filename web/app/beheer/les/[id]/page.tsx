@@ -4,6 +4,7 @@ import Topbar from "../../../topbar";
 import { adminLesson, requireAdmin } from "@/lib/admin";
 import { deleteLesson, updateLesson } from "../../actions";
 import PdfUpload from "./pdf-upload";
+import MediaUpload from "./media-upload";
 
 export const instant = false;
 
@@ -55,8 +56,9 @@ export default async function AdminLessonPage({
           <PdfUpload lessonId={lesson.id} current={lesson.file_path} />
 
           <label htmlFor="body">Tekst</label>
-          <textarea id="body" name="body" defaultValue={lesson.body ?? ""} rows={10}
+          <textarea id="body" name="body" defaultValue={lesson.body ?? ""} rows={12}
             placeholder="De lestekst, of een toelichting bij de video of pdf. Een lege regel begint een nieuwe alinea." />
+          <MediaUpload lessonId={lesson.id} textareaId="body" />
 
           <label className="checkbox"><input type="checkbox" name="required" defaultChecked={lesson.required} /> Verplicht om de module af te ronden</label>
           <label className="checkbox"><input type="checkbox" name="published" defaultChecked={lesson.published} /> Gepubliceerd</label>

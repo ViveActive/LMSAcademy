@@ -38,3 +38,16 @@ test("voortgang telt alleen verplichte, gepubliceerde lessen", () => {
   assert.equal(progressPct(lessons, [{ lesson_id: "b", completed_at: null }]), 0);
   assert.equal(progressPct([], []), 0);
 });
+
+test("bodyBlocks herkent afbeeldingen van deze les", async () => {
+  const { bodyBlocks } = await import("../web/lib/lesson-utils.ts");
+  const L = "00000000-0000-0000-0000-000000000001";
+  const blocks = bodyBlocks(
+    `Intro\n\n![Squat van opzij](lessen/${L}/squat-1.jpg)\n\n![x](lessen/andere-les/a.jpg)\n\n![x](lessen/${L}/../b.jpg)\n\nTekst ![inline](lessen/${L}/c.png)`,
+    L,
+  );
+  assert.deepEqual(blocks.map((b) => b.type), ["p", "img", "p", "p", "p"]);
+  assert.deepEqual(blocks[1], { type: "img", path: `lessen/${L}/squat-1.jpg`, alt: "Squat van opzij" });
+  const audio = bodyBlocks(`![Uitleg ademhaling](lessen/${L}/adem-1.mp3)\n\n![x](lessen/${L}/script.pdf)`, L);
+  assert.deepEqual(audio.map((b) => b.type), ["audio", "p"]);
+});
