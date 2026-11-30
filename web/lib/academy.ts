@@ -39,14 +39,14 @@ export async function getCourse(sb: SupabaseClient, id: string) {
 
   const { data: modules, error: mErr } = await sb
     .from("modules")
-    .select("id, name, position, required")
+    .select("id, name, position, required, cover_path")
     .eq("course_id", id)
     .order("position", { ascending: true, nullsFirst: false });
   if (mErr) throw mErr;
 
   const moduleIds = (modules ?? []).map((m) => m.id);
   const { data: lessons, error: lErr } = moduleIds.length
-    ? await sb.from("lessons").select(LESSON_COLS).in("module_id", moduleIds).order("position")
+    ? await sb.from("lessons").select(`${LESSON_COLS}, file_path`).in("module_id", moduleIds).order("position")
     : { data: [], error: null };
   if (lErr) throw lErr;
 

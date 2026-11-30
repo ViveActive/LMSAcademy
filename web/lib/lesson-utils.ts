@@ -30,9 +30,10 @@ export type LessonRow = {
   kind: LessonKind;
   required: boolean;
   published: boolean;
+  file_path?: string | null;
 };
 
-export type ModuleRow = { id: string; name: string; position: number | null; required: boolean };
+export type ModuleRow = { id: string; name: string; position: number | null; required: boolean; cover_path?: string | null };
 
 export type ProgressRow = { lesson_id: string; completed_at: string | null };
 
