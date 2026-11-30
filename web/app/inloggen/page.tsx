@@ -15,6 +15,7 @@ export default function LoginPage() {
           <LoginForm />
         </Suspense>
       </div>
+      <p className="powered on-light">Powered by <strong>Traqx</strong> software</p>
     </main>
   );
 }

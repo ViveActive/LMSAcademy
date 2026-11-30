@@ -444,3 +444,7 @@ button.nav-logout:hover:not(:disabled) { background: rgba(255, 255, 255, 0.08); 
   .sidebar { display: none !important; }
   body:has(.sidebar) { padding-left: 0 !important; }
 }
+.powered { margin: 10px 12px 0; font-size: 11px; letter-spacing: 0.02em; color: rgba(255, 255, 255, 0.32); }
+.powered strong { font-weight: 600; color: rgba(255, 255, 255, 0.5); }
+.powered.on-light { margin: 24px 0 0; text-align: center; color: #9aa3b0; }
+.powered.on-light strong { color: #7a8494; }
