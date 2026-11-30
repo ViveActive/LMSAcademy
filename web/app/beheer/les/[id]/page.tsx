@@ -4,7 +4,6 @@ import Topbar from "../../../topbar";
 import { adminLesson, requireAdmin } from "@/lib/admin";
 import { deleteLesson, updateLesson } from "../../actions";
 import FileUpload from "./file-upload";
-import { KIND_LABEL, LESSON_KINDS } from "@/lib/lesson-utils";
 import MediaUpload from "./media-upload";
 
 export const instant = false;
@@ -41,23 +40,18 @@ export default async function AdminLessonPage({
           <label htmlFor="title">Titel</label>
           <input id="title" name="title" defaultValue={lesson.title} required maxLength={200} />
 
-          <label htmlFor="kind">Soort les</label>
-          <select id="kind" name="kind" defaultValue={lesson.kind}>
-            {LESSON_KINDS.map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}
-          </select>
+          <p className="note">Vul in wat de les nodig heeft: een video, een bestand, tekst, of een combinatie. Alles wat je invult, ziet de deelnemer onder elkaar.</p>
 
-          <label htmlFor="video_id">Video</label>
+          <label htmlFor="video_id">Video (optioneel)</label>
           <input id="video_id" name="video_id" defaultValue={lesson.video_id ?? ""} maxLength={300}
             placeholder="Bunny-video-id, of een link naar YouTube of Vimeo" />
-          <p className="note">Alleen nodig bij een videoles.</p>
 
-          <label htmlFor="bestand">Bestand</label>
+          <label htmlFor="bestand">Bestand (optioneel): pdf, afbeelding of audio</label>
           <FileUpload lessonId={lesson.id} current={lesson.file_path} />
-          <p className="note">Bij een les van de soort Afbeelding, Audio of Pdf. Wil je meer afbeeldingen of audio tussen de tekst? Gebruik dan de knop onder de tekst.</p>
 
-          <label htmlFor="body">Tekst</label>
+          <label htmlFor="body">Tekst (optioneel)</label>
           <textarea id="body" name="body" defaultValue={lesson.body ?? ""} rows={12}
-            placeholder="De lestekst, of een toelichting bij de video, afbeelding, audio of pdf. Een lege regel begint een nieuwe alinea." />
+            placeholder="De lestekst. Meer afbeeldingen of audio tussen de tekst? Gebruik de knop hieronder. Een lege regel begint een nieuwe alinea." />
           <MediaUpload lessonId={lesson.id} textareaId="body" />
 
           <label className="checkbox"><input type="checkbox" name="required" defaultChecked={lesson.required} /> Verplicht om de module af te ronden</label>

@@ -2,6 +2,20 @@
 
 export type LessonKind = "video" | "tekst" | "afbeelding" | "audio" | "pdf";
 
+// Soort van een les volgt uit de inhoud: video als er een video is, anders het bestand, anders tekst.
+export function fileKind(path: string | null): "pdf" | "afbeelding" | "audio" | null {
+  const p = (path ?? "").toLowerCase();
+  if (/\.pdf$/.test(p)) return "pdf";
+  if (/\.(jpg|jpeg|png|webp|gif)$/.test(p)) return "afbeelding";
+  if (/\.(mp3|m4a|wav|ogg)$/.test(p)) return "audio";
+  return null;
+}
+
+export function lessonKindFor(videoId: string | null, filePath: string | null): LessonKind {
+  if ((videoId ?? "").trim()) return "video";
+  return fileKind(filePath) ?? "tekst";
+}
+
 // Volgorde en namen zoals ze in de keuzelijsten en badges staan.
 export const LESSON_KINDS: LessonKind[] = ["video", "tekst", "afbeelding", "audio", "pdf"];
 export const KIND_LABEL: Record<LessonKind, string> = {

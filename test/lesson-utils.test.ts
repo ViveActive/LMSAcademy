@@ -51,3 +51,12 @@ test("bodyBlocks herkent afbeeldingen van deze les", async () => {
   const audio = bodyBlocks(`![Uitleg ademhaling](lessen/${L}/adem-1.mp3)\n\n![x](lessen/${L}/script.pdf)`, L);
   assert.deepEqual(audio.map((b) => b.type), ["audio", "p"]);
 });
+
+test("soort les volgt uit de inhoud", async () => {
+  const { lessonKindFor } = await import("../web/lib/lesson-utils.ts");
+  assert.equal(lessonKindFor("https://youtu.be/abcdefgh", "lessen/x/a.pdf"), "video");
+  assert.equal(lessonKindFor(null, "lessen/x/a.PDF"), "pdf");
+  assert.equal(lessonKindFor("", "lessen/x/a.png"), "afbeelding");
+  assert.equal(lessonKindFor(null, "lessen/x/a.mp3"), "audio");
+  assert.equal(lessonKindFor(null, null), "tekst");
+});

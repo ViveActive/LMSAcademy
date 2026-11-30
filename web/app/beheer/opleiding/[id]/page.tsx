@@ -4,7 +4,7 @@ import Topbar from "../../../topbar";
 import MoveButtons from "../../move-buttons";
 import CoverUpload from "./cover-upload";
 import { adminCourse, requireAdmin } from "@/lib/admin";
-import { KIND_LABEL, LESSON_KINDS } from "@/lib/lesson-utils";
+import { KIND_LABEL, orderLessons, type LessonRow } from "@/lib/lesson-utils";
 import {
   createLesson, createModule, deleteModule, moveLesson, moveModule, setCourseAccess, updateCourse, updateModule,
 } from "../../actions";
@@ -43,6 +43,11 @@ export default async function AdminCoursePage({
           <textarea id="description" name="description" defaultValue={course.description ?? ""} rows={3} maxLength={2000} />
           <label>Omslagfoto (voor de tegelweergave)</label>
           <CoverUpload courseId={course.id} current={course.cover_path} />
+          <fieldset className="opbouw">
+            <legend>Opbouw</legend>
+            <label className="checkbox"><input type="radio" name="opbouw" value="modules" defaultChecked={course.use_modules} /> Met modules (opleiding, modules, lessen)</label>
+            <label className="checkbox"><input type="radio" name="opbouw" value="lessen" defaultChecked={!course.use_modules} /> Alleen lessen (opleiding, lessen)</label>
+          </fieldset>
           <label className="checkbox"><input type="checkbox" name="published" defaultChecked={course.published} /> Gepubliceerd (zichtbaar voor groepen met toegang)</label>
           <label className="checkbox"><input type="checkbox" name="hidden" defaultChecked={course.hidden} /> Verbergen (ook voor beheerders uit de lijst)</label>
           <button type="submit">Opslaan</button>
@@ -65,62 +70,82 @@ export default async function AdminCoursePage({
           <button type="submit">Toegang opslaan</button>
         </form>
 
-        <h2 className="section-title">Modules en lessen</h2>
-        {modules.length === 0 && <p className="muted">Nog geen modules. Begin hieronder met de eerste.</p>}
-        {modules.map((m, mi) => {
-          const own = lessons.filter((l) => l.module_id === m.id);
-          return (
-            <section key={m.id} className="card section admin-module">
-              <form action={updateModule} className="inline-form">
-                <input type="hidden" name="course_id" value={course.id} />
-                <input type="hidden" name="module_id" value={m.id} />
-                <input name="name" defaultValue={m.name} aria-label="Naam van de module" required maxLength={200} />
-                <label className="checkbox"><input type="checkbox" name="required" defaultChecked={m.required} /> Verplicht</label>
-                <button type="submit" className="secondary">Opslaan</button>
-              </form>
-              <div className="tools">
-                <MoveButtons action={moveModule} courseId={course.id} field="module_id" id={m.id} first={mi === 0} last={mi === modules.length - 1} />
-                {own.length === 0 && (
-                  <form action={deleteModule}>
+        {course.use_modules ? (
+          <>
+            <h2 className="section-title">Modules en lessen</h2>
+            {modules.length === 0 && <p className="muted">Nog geen modules. Begin hieronder met de eerste.</p>}
+            {modules.map((m, mi) => {
+              const own = lessons.filter((l) => l.module_id === m.id);
+              return (
+                <section key={m.id} className="card section admin-module">
+                  <form action={updateModule} className="inline-form">
                     <input type="hidden" name="course_id" value={course.id} />
                     <input type="hidden" name="module_id" value={m.id} />
-                    <button type="submit" className="link danger">Module verwijderen</button>
+                    <input name="name" defaultValue={m.name} aria-label="Naam van de module" required maxLength={200} />
+                    <label className="checkbox"><input type="checkbox" name="required" defaultChecked={m.required} /> Verplicht</label>
+                    <button type="submit" className="secondary">Opslaan</button>
                   </form>
-                )}
-              </div>
+                  <div className="tools">
+                    <MoveButtons action={moveModule} courseId={course.id} field="module_id" id={m.id} first={mi === 0} last={mi === modules.length - 1} />
+                    {own.length === 0 && (
+                      <form action={deleteModule}>
+                        <input type="hidden" name="course_id" value={course.id} />
+                        <input type="hidden" name="module_id" value={m.id} />
+                        <button type="submit" className="link danger">Module verwijderen</button>
+                      </form>
+                    )}
+                  </div>
+                  <LessonList courseId={course.id} lessons={own} />
+                  <NewLesson courseId={course.id} moduleId={m.id} />
+                </section>
+              );
+            })}
 
-              {own.length > 0 && (
-                <ul className="lessons">
-                  {own.map((l, li) => (
-                    <li key={l.id}>
-                      <Link href={`/beheer/les/${l.id}`}>{l.title}</Link>
-                      <span className="badge">{KIND_LABEL[l.kind]}</span>
-                      {!l.published && <span className="badge warn">Concept</span>}
-                      <MoveButtons action={moveLesson} courseId={course.id} field="lesson_id" id={l.id} first={li === 0} last={li === own.length - 1} />
-                    </li>
-                  ))}
-                </ul>
-              )}
-
-              <form action={createLesson} className="inline-form">
-                <input type="hidden" name="module_id" value={m.id} />
-                <input name="title" placeholder="Titel van een nieuwe les" aria-label="Titel van een nieuwe les" required maxLength={200} />
-                <select name="kind" aria-label="Soort les" defaultValue="video">
-                  {LESSON_KINDS.map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}
-                </select>
-                <button type="submit" className="secondary">Les toevoegen</button>
-              </form>
+            <form action={createModule} className="card section">
+              <input type="hidden" name="course_id" value={course.id} />
+              <label htmlFor="module-name">Nieuwe module</label>
+              <input id="module-name" name="name" placeholder="Bijvoorbeeld: Didactiek" required maxLength={200} />
+              <button type="submit">Module toevoegen</button>
+            </form>
+          </>
+        ) : (
+          <>
+            <h2 className="section-title">Lessen</h2>
+            <section className="card section admin-module">
+              {lessons.length === 0 && <p className="muted">Nog geen lessen. Geef hieronder de eerste les een naam.</p>}
+              <LessonList courseId={course.id} lessons={orderLessons(modules, lessons)} />
+              <NewLesson courseId={course.id} moduleId={modules[0]?.id ?? ""} />
             </section>
-          );
-        })}
-
-        <form action={createModule} className="card section">
-          <input type="hidden" name="course_id" value={course.id} />
-          <label htmlFor="module-name">Nieuwe module</label>
-          <input id="module-name" name="name" placeholder="Bijvoorbeeld: Didactiek" required maxLength={200} />
-          <button type="submit">Module toevoegen</button>
-        </form>
+          </>
+        )}
       </main>
     </>
+  );
+}
+
+function LessonList({ courseId, lessons }: { courseId: string; lessons: LessonRow[] }) {
+  if (lessons.length === 0) return null;
+  return (
+    <ul className="lessons">
+      {lessons.map((l, li) => (
+        <li key={l.id}>
+          <Link href={`/beheer/les/${l.id}`}>{l.title}</Link>
+          <span className="badge">{KIND_LABEL[l.kind]}</span>
+          {!l.published && <span className="badge warn">Concept</span>}
+          <MoveButtons action={moveLesson} courseId={courseId} field="lesson_id" id={l.id} first={li === 0} last={li === lessons.length - 1} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function NewLesson({ courseId, moduleId }: { courseId: string; moduleId: string }) {
+  return (
+    <form action={createLesson} className="inline-form">
+      <input type="hidden" name="course_id" value={courseId} />
+      <input type="hidden" name="module_id" value={moduleId} />
+      <input name="title" placeholder="Naam van een nieuwe les" aria-label="Naam van een nieuwe les" required maxLength={200} />
+      <button type="submit" className="secondary">Les toevoegen</button>
+    </form>
   );
 }

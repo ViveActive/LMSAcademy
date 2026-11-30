@@ -3,12 +3,11 @@
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin";
 import { nextPosition, slugId, swapTarget } from "@/lib/admin-utils";
-import { LESSON_KINDS } from "@/lib/lesson-utils";
+import { lessonKindFor } from "@/lib/lesson-utils";
 
 // Alle beheeracties. requireAdmin stuurt niet-beheerders weg; de database (RLS) controleert het opnieuw.
 
 const UUID = /^[0-9a-f-]{36}$/i;
-const KINDS = LESSON_KINDS;
 
 function text(fd: FormData, key: string, max = 200): string {
   return String(fd.get(key) ?? "").trim().slice(0, max);
@@ -56,6 +55,7 @@ export async function updateCourse(fd: FormData) {
     cover_path: cover,
     published: check(fd, "published"),
     hidden: check(fd, "hidden"),
+    use_modules: fd.get("opbouw") !== "lessen",
   }).eq("id", id).eq("source", "academy");
   if (error) fail("Opslaan", error);
   redirect(`${courseUrl(id)}?opgeslagen=1`);
@@ -164,15 +164,27 @@ export async function moveModule(fd: FormData) {
 
 // Lessen --------------------------------------------------------------------
 
+// Bij een opleiding zonder modules hangen de lessen onder één module die de deelnemer niet ziet.
+async function defaultModule(supabase: Awaited<ReturnType<typeof requireAdmin>>["supabase"], courseId: string) {
+  const { data: mods } = await supabase.from("modules").select("id").eq("course_id", courseId)
+    .order("position", { ascending: true, nullsFirst: false }).limit(1);
+  if (mods?.[0]) return mods[0].id as string;
+  const { data: course } = await supabase.from("courses").select("name").eq("id", courseId).maybeSingle();
+  if (!course) throw new Error("Opleiding niet gevonden");
+  const id = slugId(String(course.name), suffix());
+  const { error } = await supabase.from("modules").insert({ id, course_id: courseId, name: course.name, source: "academy", position: 1 });
+  if (error) fail("Les aanmaken", error);
+  return id;
+}
+
 export async function createLesson(fd: FormData) {
   const { supabase } = await requireAdmin();
-  const moduleId = text(fd, "module_id");
   const title = text(fd, "title");
-  const kind = KINDS.find((k) => k === fd.get("kind")) ?? "tekst";
   if (!title) throw new Error("Geef de les een titel");
+  const moduleId = text(fd, "module_id") || (await defaultModule(supabase, text(fd, "course_id")));
   const { data: rows } = await supabase.from("lessons").select("position").eq("module_id", moduleId);
   const { data, error } = await supabase.from("lessons")
-    .insert({ module_id: moduleId, title, kind, position: nextPosition((rows ?? []).map((r) => r.position)) })
+    .insert({ module_id: moduleId, title, kind: "tekst", position: nextPosition((rows ?? []).map((r) => r.position)) })
     .select("id").single();
   if (error || !data) fail("Les aanmaken", error);
   redirect(`/beheer/les/${data.id}`);
@@ -186,11 +198,12 @@ export async function updateLesson(fd: FormData) {
   if (!title) throw new Error("Geef de les een titel");
   const filePath = optText(fd, "file_path", 300);
   if (filePath && !filePath.startsWith(`lessen/${id}/`)) throw new Error("Ongeldig bestand");
+  const videoId = optText(fd, "video_id", 300);
   const { error } = await supabase.from("lessons").update({
     title,
-    kind: KINDS.find((k) => k === fd.get("kind")) ?? "tekst",
+    kind: lessonKindFor(videoId, filePath),
     body: optText(fd, "body"),
-    video_id: optText(fd, "video_id", 300),
+    video_id: videoId,
     file_path: filePath,
     required: check(fd, "required"),
     published: check(fd, "published"),
