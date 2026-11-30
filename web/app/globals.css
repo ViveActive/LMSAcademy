@@ -142,3 +142,37 @@ button:disabled { opacity: 0.6; cursor: default; }
   .row { flex-direction: column; }
   .badges { justify-content: flex-start; }
 }
+
+/* Beheer */
+textarea, select {
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+textarea { resize: vertical; }
+input[type="checkbox"] { width: auto; margin: 0 8px 0 0; }
+input[type="file"] { padding: 8px; }
+label.checkbox { display: flex; align-items: center; font-weight: 400; margin: 12px 0 0; }
+.checks { display: grid; gap: 4px; }
+.section { margin-top: 24px; }
+.section h2, .section-title { font-size: 18px; margin: 0 0 8px; }
+.section-title { margin-top: 32px; }
+.msg.ok { color: #1a7f37; }
+button.secondary { background: none; color: var(--accent); border: 1px solid var(--accent); }
+button.danger { background: var(--error); color: #fff; }
+button.link.danger { color: var(--error); }
+button.icon { margin: 0; padding: 2px 8px; background: none; color: var(--text); border: 1px solid var(--line); font-weight: 400; }
+.inline-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
+.inline-form input:not([type]), .inline-form input[name="title"], .inline-form input[name="name"] { flex: 1 1 220px; width: auto; }
+.inline-form select { width: auto; }
+.inline-form button, .inline-form label.checkbox { margin: 0; }
+.admin-module .inline-form:first-child { margin-top: 0; }
+.admin-module .lessons { margin: 12px 0; }
+.tools { display: flex; align-items: center; gap: 16px; }
+.move { display: flex; gap: 4px; margin-left: auto; }
+.tools .move { margin-left: 0; }
+.lessons li .badge { flex: none; }
