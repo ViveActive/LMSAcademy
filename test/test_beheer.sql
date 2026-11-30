@@ -28,6 +28,9 @@ insert into storage.objects (bucket_id, name) values
   ('lesstof', 'opleidingen/proef/omslag-1.jpg'),
   ('lesstof', 'opleidingen/huddle-cursus/omslag-1.jpg');
 delete from modules where id = 'proef-m2';
+insert into lessons (module_id, title, kind, file_path) values
+  ('proef-m1', 'Luisteroefening', 'audio', 'lessen/x/oefening.mp3'),
+  ('proef-m1', 'Schema', 'afbeelding', 'lessen/x/schema.png');
 
 do $$ begin
   if (select count(*) from storage.buckets where id = 'lesstof' and not public) <> 1 then raise exception 'bucket lesstof ontbreekt of is openbaar'; end if;

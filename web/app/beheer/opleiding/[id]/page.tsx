@@ -4,13 +4,13 @@ import Topbar from "../../../topbar";
 import MoveButtons from "../../move-buttons";
 import CoverUpload from "./cover-upload";
 import { adminCourse, requireAdmin } from "@/lib/admin";
+import { KIND_LABEL, LESSON_KINDS } from "@/lib/lesson-utils";
 import {
   createLesson, createModule, deleteModule, moveLesson, moveModule, setCourseAccess, updateCourse, updateModule,
 } from "../../actions";
 
 export const instant = false;
 
-const KIND_LABEL = { video: "Video", tekst: "Tekst", pdf: "Pdf" } as const;
 
 export default async function AdminCoursePage({
   params, searchParams,
@@ -106,9 +106,7 @@ export default async function AdminCoursePage({
                 <input type="hidden" name="module_id" value={m.id} />
                 <input name="title" placeholder="Titel van een nieuwe les" aria-label="Titel van een nieuwe les" required maxLength={200} />
                 <select name="kind" aria-label="Soort les" defaultValue="video">
-                  <option value="video">Video</option>
-                  <option value="tekst">Tekst</option>
-                  <option value="pdf">Pdf</option>
+                  {LESSON_KINDS.map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}
                 </select>
                 <button type="submit" className="secondary">Les toevoegen</button>
               </form>

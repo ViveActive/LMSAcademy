@@ -1,6 +1,12 @@
 // Pure hulpfuncties voor lessen: geen database, makkelijk te testen.
 
-export type LessonKind = "video" | "tekst" | "pdf";
+export type LessonKind = "video" | "tekst" | "afbeelding" | "audio" | "pdf";
+
+// Volgorde en namen zoals ze in de keuzelijsten en badges staan.
+export const LESSON_KINDS: LessonKind[] = ["video", "tekst", "afbeelding", "audio", "pdf"];
+export const KIND_LABEL: Record<LessonKind, string> = {
+  video: "Video", tekst: "Tekst", afbeelding: "Afbeelding", audio: "Audio", pdf: "Pdf",
+};
 
 export type LessonRow = {
   id: string;

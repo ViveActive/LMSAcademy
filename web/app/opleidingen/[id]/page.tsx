@@ -3,11 +3,10 @@ import { notFound } from "next/navigation";
 import Topbar from "../../topbar";
 import { requireUser } from "@/lib/user";
 import { getCourse, myProgress } from "@/lib/academy";
-import { orderLessons, progressPct } from "@/lib/lesson-utils";
+import { KIND_LABEL, orderLessons, progressPct } from "@/lib/lesson-utils";
 
 export const instant = false;
 
-const KIND_LABEL = { video: "Video", tekst: "Tekst", pdf: "Pdf" } as const;
 
 export default async function CoursePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
