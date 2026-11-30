@@ -7,5 +7,5 @@ export async function requireUser() {
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims;
   if (!claims) redirect("/inloggen");
-  return { supabase, email: String(claims.email ?? "") };
+  return { supabase, email: String(claims.email ?? ""), userId: String(claims.sub ?? "") };
 }
