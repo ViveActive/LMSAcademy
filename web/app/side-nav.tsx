@@ -53,6 +53,7 @@ export default function SideNav({ email, admin, channels }: Props) {
             <button type="submit" className="nav-logout" title={email}><span aria-hidden="true">↩</span> Uitloggen</button>
           </form>
           <p className="nav-email" title={email}>{email}</p>
+          <p className="powered">Powered by <strong>Traqx</strong> software</p>
         </div>
       </nav>
     </aside>
