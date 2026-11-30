@@ -5,6 +5,7 @@ import type { LessonRow, ModuleRow, ProgressRow } from "./lesson-utils";
 
 export type CourseRow = {
   id: string; name: string; description: string | null; published: boolean; position: number | null; cover_path?: string | null;
+  use_modules?: boolean;
 };
 
 const LESSON_COLS = "id, module_id, title, position, kind, required, published";
@@ -29,7 +30,7 @@ export async function listCourses(sb: SupabaseClient): Promise<CourseRow[]> {
 export async function getCourse(sb: SupabaseClient, id: string) {
   const { data: course, error } = await sb
     .from("courses")
-    .select("id, name, description, published, position")
+    .select("id, name, description, published, position, use_modules")
     .eq("id", id)
     .eq("source", "academy")
     .maybeSingle();

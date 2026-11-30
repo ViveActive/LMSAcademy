@@ -38,12 +38,13 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
           {next && <Link className="btn" href={`/les/${next.id}`}>{done.size === 0 ? "Begin" : "Ga verder"}: {next.title}</Link>}
         </div>
 
-        {modules.map((m) => {
-          const ls = ordered.filter((l) => l.module_id === m.id);
+        {/* Met modules: per module een kopje. Alleen lessen: één doorlopende lijst. */}
+        {(course.use_modules === false ? [{ id: "", name: "" }] : modules).map((m) => {
+          const ls = m.id ? ordered.filter((l) => l.module_id === m.id) : ordered;
           if (ls.length === 0) return null;
           return (
-            <section key={m.id} className="module">
-              <h2>{m.name}</h2>
+            <section key={m.id || "lessen"} className="module">
+              {m.name && <h2>{m.name}</h2>}
               <ol className="lessons">
                 {ls.map((l) => (
                   <li key={l.id} className={done.has(l.id) ? "done" : ""}>

@@ -241,3 +241,6 @@ h1 { color: var(--navy); }
 .lesson-media { margin: 16px 0; }
 figure.lesson-media img { display: block; max-width: 100%; height: auto; border-radius: 12px; box-shadow: var(--shadow); }
 .lesson-media audio { display: block; width: 100%; }
+fieldset.opbouw { border: 0; padding: 0; margin: 16px 0 0; }
+fieldset.opbouw legend { font-weight: 600; padding: 0; }
+input[type="radio"] { width: auto; margin: 0 8px 0 0; }

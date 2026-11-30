@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Topbar from "../../topbar";
 import { requireUser } from "@/lib/user";
 import { getCourse, getLesson, myProgress } from "@/lib/academy";
-import { bodyBlocks, nextLesson, orderLessons, videoEmbedUrl } from "@/lib/lesson-utils";
+import { bodyBlocks, fileKind, nextLesson, orderLessons, videoEmbedUrl } from "@/lib/lesson-utils";
 import { completeLesson } from "./actions";
 
 export const instant = false;
@@ -32,7 +32,8 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
 
   // Hoofdbestand van de les (pdf, afbeelding of audio): tijdelijke link uit de privé-bucket.
   let fileUrl: string | null = null;
-  if (["pdf", "afbeelding", "audio"].includes(lesson.kind) && lesson.file_path) {
+  const fk = fileKind(lesson.file_path);
+  if (fk && lesson.file_path) {
     const { data } = await supabase.storage.from(PDF_BUCKET).createSignedUrl(lesson.file_path, 60 * 60);
     fileUrl = data?.signedUrl ?? null;
   }
@@ -44,7 +45,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
     const { data } = await supabase.storage.from(PDF_BUCKET).createSignedUrls(mediaPaths, 60 * 60);
     for (const r of data ?? []) if (r.path && r.signedUrl) mediaUrls.set(r.path, r.signedUrl);
   }
-  const embed = lesson.kind === "video" ? videoEmbedUrl(lesson.video_id, BUNNY_LIBRARY_ID) : null;
+  const embed = videoEmbedUrl(lesson.video_id, BUNNY_LIBRARY_ID);
 
   return (
     <>
@@ -58,38 +59,30 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
         <h1>{lesson.title}</h1>
         {!lesson.published && <p className="badge warn">Concept: alleen zichtbaar voor beheerders</p>}
 
-        {lesson.kind === "video" &&
-          (embed ? (
-            <div className="video">
-              <iframe src={embed} title={lesson.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen loading="lazy" />
-            </div>
-          ) : (
-            <p className="card muted">De video van deze les is nog niet beschikbaar.</p>
-          ))}
+        {embed && (
+          <div className="video">
+            <iframe src={embed} title={lesson.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen loading="lazy" />
+          </div>
+        )}
 
-        {lesson.kind === "afbeelding" &&
-          (fileUrl ? (
-            <figure className="lesson-media">
-              {/* eslint-disable-next-line @next/next/no-img-element -- tijdelijke link uit Supabase Storage */}
-              <img src={fileUrl} alt={lesson.title} />
-            </figure>
-          ) : (
-            <p className="card muted">De afbeelding van deze les is nog niet beschikbaar.</p>
-          ))}
+        {fk === "afbeelding" && fileUrl && (
+          <figure className="lesson-media">
+            {/* eslint-disable-next-line @next/next/no-img-element -- tijdelijke link uit Supabase Storage */}
+            <img src={fileUrl} alt={lesson.title} />
+          </figure>
+        )}
 
-        {lesson.kind === "audio" &&
-          (fileUrl ? (
-            <div className="card lesson-media"><audio controls preload="metadata" src={fileUrl} /></div>
-          ) : (
-            <p className="card muted">Het audiofragment van deze les is nog niet beschikbaar.</p>
-          ))}
+        {fk === "audio" && fileUrl && (
+          <div className="card lesson-media"><audio controls preload="metadata" src={fileUrl} /></div>
+        )}
 
-        {lesson.kind === "pdf" &&
-          (fileUrl ? (
-            <p><a className="btn" href={fileUrl} target="_blank" rel="noopener noreferrer">Open de pdf</a></p>
-          ) : (
-            <p className="card muted">Het document van deze les is nog niet beschikbaar.</p>
-          ))}
+        {fk === "pdf" && fileUrl && (
+          <p><a className="btn" href={fileUrl} target="_blank" rel="noopener noreferrer">Open de pdf</a></p>
+        )}
+
+        {!embed && !fileUrl && blocks.length === 0 && (
+          <p className="card muted">Deze les heeft nog geen inhoud.</p>
+        )}
 
         {blocks.length > 0 && (
           <div className="card body">
