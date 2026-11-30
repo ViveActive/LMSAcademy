@@ -1,0 +1,96 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import Topbar from "../../topbar";
+import { requireUser } from "@/lib/user";
+import { getCourse, getLesson, myProgress } from "@/lib/academy";
+import { nextLesson, orderLessons, paragraphs, videoEmbedUrl } from "@/lib/lesson-utils";
+import { completeLesson } from "./actions";
+
+export const instant = false;
+
+const BUNNY_LIBRARY_ID = process.env.NEXT_PUBLIC_BUNNY_LIBRARY_ID ?? "";
+const PDF_BUCKET = "lesstof";
+
+export default async function LessonPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  const { supabase, email } = await requireUser();
+
+  const lesson = await getLesson(supabase, id);
+  if (!lesson) notFound();
+  const courseId = lesson.modules.course_id;
+
+  // Openen vastleggen; een beheerder zonder lidmaatschap kan meekijken zonder voortgang.
+  const { error: openErr } = await supabase.rpc("open_lesson", { p_lesson_id: id });
+  const tracking = !openErr;
+
+  const course = await getCourse(supabase, courseId);
+  const ordered = course ? orderLessons(course.modules, course.lessons.filter((l) => l.published)) : [];
+  const next = nextLesson(ordered, id);
+  const progress = tracking ? await myProgress(supabase, [id]) : [];
+  const isDone = progress.some((p) => p.completed_at);
+
+  let pdfUrl: string | null = null;
+  if (lesson.kind === "pdf" && lesson.file_path) {
+    const { data } = await supabase.storage.from(PDF_BUCKET).createSignedUrl(lesson.file_path, 60 * 60);
+    pdfUrl = data?.signedUrl ?? null;
+  }
+  const embed = lesson.kind === "video" ? videoEmbedUrl(lesson.video_id, BUNNY_LIBRARY_ID) : null;
+
+  return (
+    <>
+      <Topbar email={email} />
+      <main>
+        <p className="crumb">
+          <Link href="/opleidingen">Opleidingen</Link> ·{" "}
+          {course && <Link href={`/opleidingen/${encodeURIComponent(courseId)}`}>{course.course.name}</Link>} ·{" "}
+          {lesson.modules.name}
+        </p>
+        <h1>{lesson.title}</h1>
+        {!lesson.published && <p className="badge warn">Concept: alleen zichtbaar voor beheerders</p>}
+
+        {lesson.kind === "video" &&
+          (embed ? (
+            <div className="video">
+              <iframe src={embed} title={lesson.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen loading="lazy" />
+            </div>
+          ) : (
+            <p className="card muted">De video van deze les is nog niet beschikbaar.</p>
+          ))}
+
+        {lesson.kind === "pdf" &&
+          (pdfUrl ? (
+            <p><a className="btn" href={pdfUrl} target="_blank" rel="noopener noreferrer">Open de pdf</a></p>
+          ) : (
+            <p className="card muted">Het document van deze les is nog niet beschikbaar.</p>
+          ))}
+
+        {paragraphs(lesson.body).length > 0 && (
+          <div className="card body">
+            {paragraphs(lesson.body).map((lines, i) => (
+              <p key={i}>
+                {lines.map((l, j) => (
+                  <span key={j}>{j > 0 && <br />}{l}</span>
+                ))}
+              </p>
+            ))}
+          </div>
+        )}
+
+        <div className="lesson-actions">
+          {tracking && !isDone && (
+            <form action={completeLesson}>
+              <input type="hidden" name="lesson_id" value={id} />
+              <input type="hidden" name="next_id" value={next?.id ?? ""} />
+              <input type="hidden" name="course_id" value={courseId} />
+              <button type="submit">Afgerond{next ? ", naar de volgende les" : ""}</button>
+            </form>
+          )}
+          {isDone && <p className="badge good">Afgerond</p>}
+          {(isDone || !tracking) && next && <Link className="btn" href={`/les/${next.id}`}>Volgende les: {next.title}</Link>}
+          {!tracking && <p className="note">Je bekijkt deze les als beheerder; je voortgang wordt niet bijgehouden.</p>}
+        </div>
+      </main>
+    </>
+  );
+}
