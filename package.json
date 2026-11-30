@@ -4,7 +4,7 @@
   "description": "Voortgangsrapportage naast The Huddle",
   "type": "module",
   "scripts": {
-    "test": "node --experimental-strip-types --no-warnings --test test/handler.test.ts test/import-csv.test.mjs test/routes.test.ts",
+    "test": "node --experimental-strip-types --no-warnings --test test/handler.test.ts test/import-csv.test.mjs test/routes.test.ts test/lesson-utils.test.ts",
     "test:db": "scripts/test-db.sh",
     "demo": "python3 -m http.server 8000 --directory dashboard"
   }

@@ -132,5 +132,16 @@ do $$ begin
   if (select completed_at from course_progress where course_id = 'mta-basis') is null then raise exception 'academy-voortgang gewist'; end if;
 end $$;
 
+-- Hulpfuncties niet aan te roepen zonder login
+set local role anon;
+do $$ begin
+  begin
+    perform current_member_id();
+    raise exception 'anon kan current_member_id aanroepen';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+
 select 'ALLE TESTS GESLAAGD';
 rollback;
