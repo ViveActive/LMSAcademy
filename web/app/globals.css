@@ -251,3 +251,31 @@ input[type="radio"] { width: auto; margin: 0 8px 0 0; }
 .module-photo { flex-basis: 100%; margin-top: 4px; }
 .module-photo summary { cursor: pointer; font-size: 14px; color: var(--muted); }
 .module-photo[open] summary { margin-bottom: 8px; }
+
+/* Opleidingspagina: grote kopfoto met titel, modulebanners en lessen met miniatuur */
+.course-hero { position: relative; border-radius: 16px; overflow: hidden; min-height: 220px; margin: 0 0 20px; box-shadow: var(--shadow);
+  background: linear-gradient(135deg, var(--navy), #2c4a6e); display: flex; align-items: flex-end; }
+.course-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.course-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(21, 37, 54, 0) 30%, rgba(21, 37, 54, 0.85) 100%); }
+.course-hero.plain::after { background: url("/logo.png") right 24px center / 160px no-repeat; opacity: 0.18; }
+.course-hero-text { position: relative; z-index: 1; padding: 24px 28px; color: #fff; }
+.course-hero-text h1 { color: #fff; font-size: 32px; margin: 0; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.3); }
+.course-hero-text h1::after { content: ""; display: block; width: 48px; height: 4px; border-radius: 2px; background: var(--orange); margin-top: 10px; }
+.course-hero-text p { margin: 10px 0 0; max-width: 60ch; opacity: 0.92; }
+@media (min-width: 720px) { .course-hero { min-height: 300px; } }
+
+.module-banner { position: relative; height: 120px; border-radius: 12px; overflow: hidden; margin: 28px 0 10px; display: flex; align-items: flex-end; }
+.module-banner img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.module-banner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(21, 37, 54, 0.85), rgba(21, 37, 54, 0.1)); }
+.module-banner h2 { position: relative; z-index: 1; color: #fff; margin: 0; padding: 14px 18px; }
+
+.lessons.rich { box-shadow: var(--shadow); overflow: hidden; }
+.lessons.rich li { padding: 0; }
+.lesson-row { display: flex; align-items: center; gap: 14px; padding: 12px 16px; text-decoration: none; color: inherit; transition: background 0.15s; }
+.lesson-row:hover { background: #f7f9fc; }
+.lesson-row .thumb { flex: none; width: 88px; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden; background: linear-gradient(135deg, var(--navy), #2c4a6e);
+  display: flex; align-items: center; justify-content: center; color: var(--orange); font-size: 22px; }
+.lesson-row .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lesson-text { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lesson-title { font-weight: 600; color: var(--navy); }
+.lesson-row:hover .lesson-title { color: var(--accent); text-decoration: underline; }
