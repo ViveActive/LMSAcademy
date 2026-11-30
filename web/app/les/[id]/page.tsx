@@ -45,6 +45,13 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
     const { data } = await supabase.storage.from(PDF_BUCKET).createSignedUrls(mediaPaths, 60 * 60);
     for (const r of data ?? []) if (r.path && r.signedUrl) mediaUrls.set(r.path, r.signedUrl);
   }
+  // Kopfoto: de foto van de module (bij een opleiding met modules), anders de foto van de opleiding.
+  const heroPath = (course?.course.use_modules !== false && lesson.modules.cover_path) || course?.course.cover_path || null;
+  let heroUrl: string | null = null;
+  if (heroPath) {
+    const { data } = await supabase.storage.from(PDF_BUCKET).createSignedUrl(heroPath, 60 * 60);
+    heroUrl = data?.signedUrl ?? null;
+  }
   const embed = videoEmbedUrl(lesson.video_id, BUNNY_LIBRARY_ID);
 
   return (
@@ -56,6 +63,12 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
           {course && <Link href={`/opleidingen/${encodeURIComponent(courseId)}`}>{course.course.name}</Link>} ·{" "}
           {lesson.modules.name}
         </p>
+        {heroUrl && (
+          <div className="lesson-hero">
+            {/* eslint-disable-next-line @next/next/no-img-element -- tijdelijke link uit Supabase Storage */}
+            <img src={heroUrl} alt="" />
+          </div>
+        )}
         <h1>{lesson.title}</h1>
         {!lesson.published && <p className="badge warn">Concept: alleen zichtbaar voor beheerders</p>}
 

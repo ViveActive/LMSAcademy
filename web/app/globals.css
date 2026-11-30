@@ -244,3 +244,10 @@ figure.lesson-media img { display: block; max-width: 100%; height: auto; border-
 fieldset.opbouw { border: 0; padding: 0; margin: 16px 0 0; }
 fieldset.opbouw legend { font-weight: 600; padding: 0; }
 input[type="radio"] { width: auto; margin: 0 8px 0 0; }
+
+/* Kopfoto boven een les (foto van de module of de opleiding) */
+.lesson-hero { aspect-ratio: 21 / 9; max-height: 280px; width: 100%; border-radius: 12px; overflow: hidden; margin: 0 0 16px; box-shadow: var(--shadow); background: var(--navy); }
+.lesson-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.module-photo { flex-basis: 100%; margin-top: 4px; }
+.module-photo summary { cursor: pointer; font-size: 14px; color: var(--muted); }
+.module-photo[open] summary { margin-bottom: 8px; }
