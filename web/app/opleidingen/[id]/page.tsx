@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Topbar from "../../topbar";
 import { requireUser } from "@/lib/user";
 import { getCourse, isAdmin, myProgress } from "@/lib/academy";
-import { KIND_LABEL, fileKind, orderLessons, progressPct, type LessonKind } from "@/lib/lesson-utils";
+import { fileKind, orderLessons, progressPct, type LessonKind } from "@/lib/lesson-utils";
 
 export const instant = false;
 
@@ -92,7 +92,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
                         </span>
                         <span className="lesson-text">
                           <span className="lesson-title">{i + 1}. {l.title}</span>
-                          <span className="muted small">{KIND_LABEL[l.kind]}{l.required ? "" : " · optioneel"}</span>
+                          {!l.required && <span className="muted small">Optioneel</span>}
                         </span>
                         {!l.published && <span className="badge">Concept</span>}
                         <span className="check" aria-label={isDone ? "Afgerond" : "Nog niet afgerond"}>{isDone ? "✓" : ""}</span>
