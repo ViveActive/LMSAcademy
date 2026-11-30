@@ -26,7 +26,7 @@ export default async function CertificatePage({ params }: { params: Promise<{ co
       <Topbar email={email} admin={admin} />
       {/* eslint-disable-next-line @next/next/no-page-custom-font -- lettertypen alleen voor het certificaat */}
       <link rel="stylesheet" precedence="default"
-        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" />
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
       <main>
         <div className="no-print">
           <p className="crumb"><Link href="/opleidingen">Opleidingen</Link></p>
@@ -40,22 +40,25 @@ export default async function CertificatePage({ params }: { params: Promise<{ co
         </div>
         <Fit>
           <div className="cert">
-            <div className="band" /><div className="frame" />
-            <div className="content">
-              <div className="brand-line">Mastertrainer Academy</div>
-              <h2>CERTIFICAAT</h2>
-              <p className="intro">Hierbij verklaren wij dat</p>
+            <div className="cert-side">
+              {/* eslint-disable-next-line @next/next/no-img-element -- moet ook in de printversie scherp blijven */}
+              <img src="/logo-groot.png" alt="Mastertrainer Academy" />
+              <div className="no">CERTIFICAATNUMMER<b>{c.code}</b></div>
+            </div>
+            <div className="cert-main">
+              <div className="label">Certificaat</div>
+              <h2>Bewijs van<br />afronding</h2>
+              <p className="to">Uitgereikt aan</p>
               <div className="name">{name}</div>
-              <p className="course-intro">met succes de opleiding heeft afgerond</p>
+              <div className="bar" />
+              <p className="for">voor het met succes afronden van de opleiding</p>
               <div className="course">{c.course ?? c.certificate_name}</div>
-              <div className="footer">
-                <div className="sig"><div className="val">{formatDateNl(c.issued_at)}</div><div className="line">Datum</div><div className="role">van afronding</div></div>
-                {/* eslint-disable-next-line @next/next/no-img-element -- moet ook in de printversie scherp blijven */}
-                <img className="cert-logo" src="/logo-groot.png" alt="Mastertrainer Academy" />
-                <div className="sig"><div className="val" /><div className="line">Maarten Schaapherder</div><div className="role">Mastertrainer Academy</div></div>
+              <div className="meta">
+                <div><div className="k">Datum</div><div className="v">{formatDateNl(c.issued_at)}</div></div>
+                {c.valid_until && <div><div className="k">Geldig tot</div><div className="v">{formatDateNl(c.valid_until)}</div></div>}
+                <div className="sign"><div className="line">Maarten Schaapherder</div><div className="role">Mastertrainer Academy</div></div>
               </div>
             </div>
-            <div className="certno">Certificaatnummer {c.code}</div>
           </div>
         </Fit>
       </main>
