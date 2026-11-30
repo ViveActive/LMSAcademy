@@ -1,5 +1,7 @@
 # LMSacademy: voortgangsrapportage naast The Huddle
 
+Software van **Traqx** (Maarten Schaapherder). © 2026 Traqx, alle rechten voorbehouden; zie [LICENSE](LICENSE).
+
 The Huddle blijft het platform voor leden. Deze app vangt de webhooks van Huddle op en toont
 prestaties, voortgang en activiteit van leden op drie niveaus: **totaal**, **per groep** en **per lid**,
 en per **opleiding** wie ingeschreven is, hoe ver iedereen is en welke certificaten behaald of nog te behalen zijn.
