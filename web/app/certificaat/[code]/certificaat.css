@@ -35,3 +35,5 @@
   .cert-scale { transform: none !important; }
   .cert { box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+.cert .cert-logo { width: 38mm; height: auto; display: block; }

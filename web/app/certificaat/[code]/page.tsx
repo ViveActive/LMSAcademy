@@ -42,7 +42,7 @@ export default async function CertificatePage({ params }: { params: Promise<{ co
           <div className="cert">
             <div className="band" /><div className="frame" />
             <div className="content">
-              <div className="brand-line">Mastertrainer Academy<small>Vive Active</small></div>
+              <div className="brand-line">Mastertrainer Academy</div>
               <h2>CERTIFICAAT</h2>
               <p className="intro">Hierbij verklaren wij dat</p>
               <div className="name">{name}</div>
@@ -50,7 +50,8 @@ export default async function CertificatePage({ params }: { params: Promise<{ co
               <div className="course">{c.course ?? c.certificate_name}</div>
               <div className="footer">
                 <div className="sig"><div className="val">{formatDateNl(c.issued_at)}</div><div className="line">Datum</div><div className="role">van afronding</div></div>
-                <div className="seal"><span>MASTER<b>MT</b>ACADEMY</span></div>
+                {/* eslint-disable-next-line @next/next/no-img-element -- moet ook in de printversie scherp blijven */}
+                <img className="cert-logo" src="/logo-groot.png" alt="Mastertrainer Academy" />
                 <div className="sig"><div className="val" /><div className="line">Maarten</div><div className="role">Mastertrainer Academy</div></div>
               </div>
             </div>
