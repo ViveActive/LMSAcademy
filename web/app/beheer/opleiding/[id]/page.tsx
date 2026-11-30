@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Topbar from "../../../topbar";
+import MoveButtons from "../../move-buttons";
+import CoverUpload from "./cover-upload";
 import { adminCourse, requireAdmin } from "@/lib/admin";
 import {
   createLesson, createModule, deleteModule, moveLesson, moveModule, setCourseAccess, updateCourse, updateModule,
@@ -39,6 +41,8 @@ export default async function AdminCoursePage({
           <input id="name" name="name" defaultValue={course.name} required maxLength={200} />
           <label htmlFor="description">Korte omschrijving</label>
           <textarea id="description" name="description" defaultValue={course.description ?? ""} rows={3} maxLength={2000} />
+          <label>Omslagfoto (voor de tegelweergave)</label>
+          <CoverUpload courseId={course.id} current={course.cover_path} />
           <label className="checkbox"><input type="checkbox" name="published" defaultChecked={course.published} /> Gepubliceerd (zichtbaar voor groepen met toegang)</label>
           <label className="checkbox"><input type="checkbox" name="hidden" defaultChecked={course.hidden} /> Verbergen (ook voor beheerders uit de lijst)</label>
           <button type="submit">Opslaan</button>
@@ -120,21 +124,5 @@ export default async function AdminCoursePage({
         </form>
       </main>
     </>
-  );
-}
-
-function MoveButtons({
-  action, courseId, field, id, first, last,
-}: {
-  action: (fd: FormData) => Promise<void>;
-  courseId: string; field: string; id: string; first: boolean; last: boolean;
-}) {
-  return (
-    <form action={action} className="move">
-      <input type="hidden" name="course_id" value={courseId} />
-      <input type="hidden" name={field} value={id} />
-      <button type="submit" name="dir" value="op" className="icon" disabled={first} aria-label="Omhoog">↑</button>
-      <button type="submit" name="dir" value="neer" className="icon" disabled={last} aria-label="Omlaag">↓</button>
-    </form>
   );
 }

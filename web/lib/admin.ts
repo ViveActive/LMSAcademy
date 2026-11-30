@@ -19,6 +19,7 @@ export type AdminCourse = {
   published: boolean;
   hidden: boolean;
   position: number | null;
+  cover_path: string | null;
 };
 export type AdminModule = { id: string; name: string; position: number | null; required: boolean };
 export type AdminLesson = {
@@ -34,7 +35,7 @@ export type AdminLesson = {
   published: boolean;
 };
 
-const COURSE_COLS = "id, name, description, published, hidden, position";
+const COURSE_COLS = "id, name, description, published, hidden, position, cover_path";
 const LESSON_COLS = "id, module_id, title, position, kind, body, video_id, file_path, required, published";
 
 export async function adminCourses(sb: SupabaseClient): Promise<AdminCourse[]> {

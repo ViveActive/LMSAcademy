@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Suspense } from "react";
 import LoginForm from "./login-form";
 
@@ -7,6 +8,7 @@ export default function LoginPage() {
   return (
     <main>
       <div className="card narrow">
+        <Image src="/logo.png" alt="Mastertrainer Academy" width={120} height={120} className="login-logo" priority />
         <h1>Inloggen</h1>
         <p className="sub">Mastertrainer Academy</p>
         <Suspense>

@@ -3,7 +3,9 @@ import type { LessonRow, ModuleRow, ProgressRow } from "./lesson-utils";
 
 // Wat de ingelogde gebruiker mag zien bepaalt de database (RLS); hier alleen ophalen.
 
-export type CourseRow = { id: string; name: string; description: string | null; published: boolean; position: number | null };
+export type CourseRow = {
+  id: string; name: string; description: string | null; published: boolean; position: number | null; cover_path?: string | null;
+};
 
 const LESSON_COLS = "id, module_id, title, position, kind, required, published";
 
@@ -15,7 +17,7 @@ export async function isAdmin(sb: SupabaseClient): Promise<boolean> {
 export async function listCourses(sb: SupabaseClient): Promise<CourseRow[]> {
   const { data, error } = await sb
     .from("courses")
-    .select("id, name, description, published, position")
+    .select("id, name, description, published, position, cover_path")
     .eq("source", "academy")
     .eq("hidden", false)
     .order("position", { ascending: true, nullsFirst: false })
@@ -86,4 +88,14 @@ export async function myCourseProgress(sb: SupabaseClient) {
   if (!me) return new Map<string, { started_at: string | null; completed_at: string | null }>();
   const { data } = await sb.from("course_progress").select("course_id, started_at, completed_at").eq("member_id", me);
   return new Map((data ?? []).map((r) => [r.course_id as string, r]));
+}
+
+// Tijdelijke links voor omslagfoto's (privé-bucket). Ontbrekende of ontoegankelijke foto's worden overgeslagen.
+export async function coverUrls(sb: SupabaseClient, courses: CourseRow[]): Promise<Map<string, string>> {
+  const paths = courses.flatMap((c) => (c.cover_path ? [c.cover_path] : []));
+  const out = new Map<string, string>();
+  if (!paths.length) return out;
+  const { data } = await sb.storage.from("lesstof").createSignedUrls(paths, 60 * 60);
+  for (const r of data ?? []) if (r.path && r.signedUrl) out.set(r.path, r.signedUrl);
+  return out;
 }
