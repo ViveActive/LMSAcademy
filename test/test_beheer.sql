@@ -26,7 +26,10 @@ insert into storage.objects (bucket_id, name) values
   ('lesstof', 'lessen/00000000-0000-0000-0000-0000000000a1/foto-1.jpg'),
   ('lesstof', 'lessen/00000000-0000-0000-0000-0000000000a2/concept.pdf'),
   ('lesstof', 'opleidingen/proef/omslag-1.jpg'),
-  ('lesstof', 'opleidingen/huddle-cursus/omslag-1.jpg');
+  ('lesstof', 'opleidingen/huddle-cursus/omslag-1.jpg'),
+  ('lesstof', 'modules/proef-m1/foto-1.jpg'),
+  ('lesstof', 'modules/huddle-m1/foto-1.jpg');
+update modules set cover_path = 'modules/proef-m1/foto-1.jpg' where id = 'proef-m1';
 delete from modules where id = 'proef-m2';
 insert into lessons (module_id, title, kind, file_path) values
   ('proef-m1', 'Luisteroefening', 'audio', 'lessen/x/oefening.mp3'),
@@ -37,8 +40,9 @@ do $$ begin
   if not (select 'image/jpeg' = any(allowed_mime_types) from storage.buckets where id = 'lesstof') then raise exception 'afbeeldingen niet toegestaan'; end if;
   if not (select 'audio/mpeg' = any(allowed_mime_types) from storage.buckets where id = 'lesstof') then raise exception 'audio niet toegestaan'; end if;
   if exists (select 1 from modules where id = 'proef-m2') then raise exception 'module niet verwijderd'; end if;
+  if (select cover_path from modules where id = 'proef-m1') is null then raise exception 'modulefoto niet opgeslagen'; end if;
   if (select name from modules where id = 'proef-m1') <> 'Starten' then raise exception 'module niet hernoemd'; end if;
-  if (select count(*) from storage.objects) <> 5 then raise exception 'beheerder ziet niet alle bestanden'; end if;
+  if (select count(*) from storage.objects) <> 7 then raise exception 'beheerder ziet niet alle bestanden'; end if;
 end $$;
 
 -- Huddle-modules kan zelfs een beheerder niet verwijderen
@@ -52,7 +56,7 @@ end $$;
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","email":"eva@example.org"}', true);
 do $$ begin
-  if (select count(*) from storage.objects) <> 3 then raise exception 'Eva ziet % bestanden (verwacht pdf en foto van de les en de omslag)', (select count(*) from storage.objects); end if;
+  if (select count(*) from storage.objects) <> 4 then raise exception 'Eva ziet % bestanden (verwacht pdf en foto van de les, de omslag en de modulefoto)', (select count(*) from storage.objects); end if;
   begin
     insert into storage.objects (bucket_id, name) values ('lesstof', 'eva.pdf');
     raise exception 'Eva kon uploaden';

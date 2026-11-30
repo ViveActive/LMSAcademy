@@ -123,9 +123,12 @@ export async function updateModule(fd: FormData) {
   const courseId = text(fd, "course_id");
   const name = text(fd, "name");
   if (!name) throw new Error("Geef de module een naam");
+  const moduleId = text(fd, "module_id");
+  const cover = optText(fd, "cover_path", 300);
+  if (cover && !cover.startsWith(`modules/${moduleId}/`)) throw new Error("Ongeldige modulefoto");
   const { error } = await supabase.from("modules")
-    .update({ name, required: check(fd, "required") })
-    .eq("id", text(fd, "module_id")).eq("course_id", courseId);
+    .update({ name, required: check(fd, "required"), cover_path: cover })
+    .eq("id", moduleId).eq("course_id", courseId);
   if (error) fail("Module opslaan", error);
   redirect(courseUrl(courseId));
 }

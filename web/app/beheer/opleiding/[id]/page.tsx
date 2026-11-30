@@ -42,7 +42,7 @@ export default async function AdminCoursePage({
           <label htmlFor="description">Korte omschrijving</label>
           <textarea id="description" name="description" defaultValue={course.description ?? ""} rows={3} maxLength={2000} />
           <label>Omslagfoto (voor de tegelweergave)</label>
-          <CoverUpload courseId={course.id} current={course.cover_path} />
+          <CoverUpload folder="opleidingen" id={course.id} current={course.cover_path} />
           <fieldset className="opbouw">
             <legend>Opbouw</legend>
             <label className="checkbox"><input type="radio" name="opbouw" value="modules" defaultChecked={course.use_modules} /> Met modules (opleiding, modules, lessen)</label>
@@ -84,6 +84,10 @@ export default async function AdminCoursePage({
                     <input name="name" defaultValue={m.name} aria-label="Naam van de module" required maxLength={200} />
                     <label className="checkbox"><input type="checkbox" name="required" defaultChecked={m.required} /> Verplicht</label>
                     <button type="submit" className="secondary">Opslaan</button>
+                    <details className="module-photo">
+                      <summary>{m.cover_path ? "Foto van deze module wijzigen" : "Foto voor deze module (anders de foto van de opleiding)"}</summary>
+                      <CoverUpload folder="modules" id={m.id} current={m.cover_path} />
+                    </details>
                   </form>
                   <div className="tools">
                     <MoveButtons action={moveModule} courseId={course.id} field="module_id" id={m.id} first={mi === 0} last={mi === modules.length - 1} />

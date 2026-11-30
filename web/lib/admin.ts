@@ -22,7 +22,7 @@ export type AdminCourse = {
   cover_path: string | null;
   use_modules: boolean;
 };
-export type AdminModule = { id: string; name: string; position: number | null; required: boolean };
+export type AdminModule = { id: string; name: string; position: number | null; required: boolean; cover_path: string | null };
 export type AdminLesson = {
   id: string;
   module_id: string;
@@ -56,7 +56,7 @@ export async function adminCourse(sb: SupabaseClient, id: string) {
   if (!course) return null;
 
   const [mods, groups, access] = await Promise.all([
-    sb.from("modules").select("id, name, position, required").eq("course_id", id)
+    sb.from("modules").select("id, name, position, required, cover_path").eq("course_id", id)
       .order("position", { ascending: true, nullsFirst: false }).order("name"),
     sb.from("groups").select("id, name").eq("hidden", false).order("name"),
     sb.from("course_access").select("group_id").eq("course_id", id),

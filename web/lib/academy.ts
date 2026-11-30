@@ -30,7 +30,7 @@ export async function listCourses(sb: SupabaseClient): Promise<CourseRow[]> {
 export async function getCourse(sb: SupabaseClient, id: string) {
   const { data: course, error } = await sb
     .from("courses")
-    .select("id, name, description, published, position, use_modules")
+    .select("id, name, description, published, position, use_modules, cover_path")
     .eq("id", id)
     .eq("source", "academy")
     .maybeSingle();
@@ -56,7 +56,7 @@ export async function getCourse(sb: SupabaseClient, id: string) {
 export async function getLesson(sb: SupabaseClient, id: string) {
   const { data, error } = await sb
     .from("lessons")
-    .select(`${LESSON_COLS}, body, video_id, file_path, modules!inner(id, name, course_id)`)
+    .select(`${LESSON_COLS}, body, video_id, file_path, modules!inner(id, name, course_id, cover_path)`)
     .eq("id", id)
     .maybeSingle();
   if (error) throw error;
@@ -65,7 +65,7 @@ export async function getLesson(sb: SupabaseClient, id: string) {
         body: string | null;
         video_id: string | null;
         file_path: string | null;
-        modules: { id: string; name: string; course_id: string };
+        modules: { id: string; name: string; course_id: string; cover_path: string | null };
       })
     | null;
 }
