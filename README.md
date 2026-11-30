@@ -20,6 +20,7 @@ CSV-export leden (eenmalig) ──scripts/import-csv.mjs────────
 | `supabase/functions/huddle-webhook/` | Ontvanger voor Huddle-webhooks |
 | `scripts/import-csv.mjs` | Leest een ledenexport uit Huddle in als startpositie |
 | `dashboard/` | Het dashboard (HTML/JS, geen build-stap). Zonder `config.js` draait het met demodata |
+| `web/` | De eigen leeromgeving voor leden (Next.js), in opbouw. Zie `web/README.md` |
 | `test/` | Tests en verzonnen demodata |
 
 ## Opleidingen en certificaten
