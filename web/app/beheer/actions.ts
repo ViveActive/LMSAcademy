@@ -47,14 +47,37 @@ export async function updateCourse(fd: FormData) {
   const id = text(fd, "course_id");
   const name = text(fd, "name");
   if (!name) throw new Error("Geef de opleiding een naam");
+  const cover = optText(fd, "cover_path", 300);
+  if (cover && !cover.startsWith(`opleidingen/${id}/`)) throw new Error("Ongeldige omslagfoto");
   const { error } = await supabase.from("courses").update({
     name,
     description: optText(fd, "description", 2000),
+    cover_path: cover,
     published: check(fd, "published"),
     hidden: check(fd, "hidden"),
   }).eq("id", id).eq("source", "academy");
   if (error) fail("Opslaan", error);
   redirect(`${courseUrl(id)}?opgeslagen=1`);
+}
+
+// Volgorde van de opleidingen in de lijst en de tegels.
+export async function moveCourse(fd: FormData) {
+  const { supabase } = await requireAdmin();
+  const id = text(fd, "course_id");
+  const dir = fd.get("dir") === "op" ? "op" : "neer";
+  const { data: rows } = await supabase.from("courses").select("id, position").eq("source", "academy")
+    .order("position", { ascending: true, nullsFirst: false }).order("name");
+  const list = (rows ?? []).map((c, i) => ({ id: c.id as string, position: i + 1 }));
+  const other = swapTarget(list, id, dir);
+  if (other) {
+    const me = list.find((c) => c.id === id)!;
+    [me.position, other.position] = [other.position, me.position];
+  }
+  for (const c of list) {
+    const r = await supabase.from("courses").update({ position: c.position }).eq("id", c.id);
+    if (r.error) fail("Volgorde opslaan", r.error);
+  }
+  redirect("/beheer");
 }
 
 // Welke groepen de opleiding zien.

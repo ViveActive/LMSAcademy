@@ -1,7 +1,8 @@
 import Link from "next/link";
 import Topbar from "../topbar";
 import { adminCourses, requireAdmin } from "@/lib/admin";
-import { createCourse } from "./actions";
+import { createCourse, moveCourse } from "./actions";
+import MoveButtons from "./move-buttons";
 
 export const instant = false;
 export const metadata = { title: "Beheer · Mastertrainer Academy" };
@@ -15,17 +16,18 @@ export default async function AdminPage() {
       <Topbar email={email} admin />
       <main>
         <h1>Beheer</h1>
-        <p className="sub">Maak opleidingen aan, vul ze met modules en lessen en bepaal welke groepen ze zien.</p>
+        <p className="sub">Maak opleidingen aan, zet ze met de pijltjes in de juiste volgorde, vul ze met modules en lessen en bepaal welke groepen ze zien.</p>
 
         {courses.length > 0 && (
           <ul className="list">
-            {courses.map((c) => (
+            {courses.map((c, i) => (
               <li key={c.id} className="card row">
                 <div>
                   <Link href={`/beheer/opleiding/${encodeURIComponent(c.id)}`} className="title">{c.name}</Link>
                   {c.description && <p className="muted">{c.description}</p>}
                 </div>
                 <div className="badges">
+                  <MoveButtons action={moveCourse} courseId={c.id} field="_" id={c.id} first={i === 0} last={i === courses.length - 1} />
                   {c.hidden && <span className="badge">Verborgen</span>}
                   <span className={c.published ? "badge good" : "badge warn"}>{c.published ? "Gepubliceerd" : "Concept"}</span>
                 </div>
