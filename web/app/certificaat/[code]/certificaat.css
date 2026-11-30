@@ -1,0 +1,37 @@
+/* Certificaat op A4 liggend (ontwerp uit de projectmap certificaat). Op het scherm verkleind, bij printen op ware grootte. */
+.cert-wrap { width: 100%; overflow: hidden; margin: 16px 0 32px; }
+.cert-scale { width: 297mm; height: 210mm; transform-origin: top left; }
+.cert { position: relative; width: 297mm; height: 210mm; overflow: hidden; font-family: Inter, sans-serif; color: #1c2430; background: #fbfaf7;
+  box-shadow: 0 2px 24px rgba(16, 32, 64, 0.15); }
+.cert .band { position: absolute; left: 0; top: 0; bottom: 0; width: 22mm; background: #12344d; }
+.cert .band::after { content: ""; position: absolute; right: -3mm; top: 0; bottom: 0; width: 3mm; background: #c9a24a; }
+.cert .frame { position: absolute; left: 34mm; right: 12mm; top: 12mm; bottom: 12mm; border: 0.4mm solid #c9a24a; }
+.cert .frame::before { content: ""; position: absolute; inset: 2mm; border: 0.2mm solid #d9c18a; }
+.cert .content { position: absolute; left: 34mm; right: 12mm; top: 12mm; bottom: 12mm; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 16mm 24mm 14mm; }
+.cert .brand-line { font-size: 9pt; letter-spacing: 0.45em; text-transform: uppercase; color: #12344d; font-weight: 600; }
+.cert .brand-line small { display: block; margin-top: 2mm; font-size: 7.5pt; letter-spacing: 0.3em; color: #8a7a52; font-weight: 500; }
+.cert h2 { font-family: "Cormorant Garamond", serif; font-weight: 600; font-size: 46pt; letter-spacing: 0.06em; color: #12344d; margin: 9mm 0 0; }
+.cert .intro { margin-top: 4mm; font-size: 10.5pt; color: #5a6470; }
+.cert .name { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 500; font-size: 36pt; color: #1c2430; margin-top: 5mm; padding: 0 12mm 2mm; border-bottom: 0.3mm solid #c9a24a; min-width: 150mm; }
+.cert .course-intro { margin-top: 6mm; font-size: 10.5pt; color: #5a6470; }
+.cert .course { margin-top: 2mm; font-size: 17pt; font-weight: 600; color: #12344d; letter-spacing: 0.02em; }
+.cert .footer { margin-top: auto; width: 100%; display: flex; justify-content: space-between; align-items: flex-end; }
+.cert .sig { width: 62mm; text-align: center; }
+.cert .sig .line { border-top: 0.25mm solid #1c2430; padding-top: 2mm; font-size: 9pt; font-weight: 600; }
+.cert .sig .role { font-size: 8pt; color: #5a6470; margin-top: 0.8mm; }
+.cert .sig .val { font-size: 11pt; margin-bottom: 2mm; min-height: 6mm; }
+.cert .seal { width: 30mm; height: 30mm; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #e3c97a, #b8903a 70%); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 1.2mm #fbfaf7, 0 0 0 1.6mm #c9a24a; }
+.cert .seal span { width: 24mm; height: 24mm; border-radius: 50%; border: 0.3mm dashed rgba(255, 255, 255, 0.75); display: flex; align-items: center; justify-content: center; flex-direction: column; color: #fff; font-size: 6pt; letter-spacing: 0.2em; font-weight: 600; }
+.cert .seal b { font-family: "Cormorant Garamond", serif; font-size: 15pt; letter-spacing: 0.05em; }
+.cert .certno { position: absolute; right: 16mm; bottom: 4.5mm; font-size: 7pt; color: #9aa1a8; letter-spacing: 0.08em; }
+
+@media print {
+  @page { size: 297mm 210mm; margin: 0; }
+  html, body { background: #fff !important; margin: 0; }
+  body::before, body::after { display: none !important; }
+  .topbar, .no-print { display: none !important; }
+  main { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+  .cert-wrap { margin: 0; overflow: visible; height: auto !important; }
+  .cert-scale { transform: none !important; }
+  .cert { box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

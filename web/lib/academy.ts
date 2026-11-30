@@ -100,3 +100,13 @@ export async function coverUrls(sb: SupabaseClient, courses: CourseRow[]): Promi
   for (const r of data ?? []) if (r.path && r.signedUrl) out.set(r.path, r.signedUrl);
   return out;
 }
+
+// Tijdelijke links (1 uur) voor een lijst paden in de privé-bucket.
+export async function signedUrls(sb: SupabaseClient, paths: (string | null | undefined)[]): Promise<Map<string, string>> {
+  const list = [...new Set(paths.filter((p): p is string => !!p))];
+  const out = new Map<string, string>();
+  if (!list.length) return out;
+  const { data } = await sb.storage.from("lesstof").createSignedUrls(list, 60 * 60);
+  for (const r of data ?? []) if (r.path && r.signedUrl) out.set(r.path, r.signedUrl);
+  return out;
+}

@@ -40,6 +40,17 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
   }
   const cover = course.cover_path ? urls.get(course.cover_path) : undefined;
 
+  // Toets en certificaat van deze opleiding (deelnemers zien alleen een gepubliceerde toets)
+  const { data: exam } = await supabase.from("exams").select("id, title, pass_pct, published").eq("course_id", course.id).maybeSingle();
+  const { data: me } = await supabase.rpc("current_member_id");
+  const [{ data: best }, { data: cert }] = exam && me
+    ? await Promise.all([
+        supabase.from("exam_attempts").select("score_pct, passed").eq("exam_id", exam.id).eq("member_id", me)
+          .order("passed", { ascending: false }).order("score_pct", { ascending: false }).limit(1).maybeSingle(),
+        supabase.from("certificates").select("code").eq("member_id", me).eq("course_id", course.id).not("code", "is", null).limit(1).maybeSingle(),
+      ])
+    : [{ data: null }, { data: null }];
+
   return (
     <>
       <Topbar email={email} />
@@ -104,6 +115,24 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
             </section>
           );
         })}
+
+        {exam && (
+          <section className="card exam-card">
+            <div className="exam-icon" aria-hidden="true">✎</div>
+            <div className="exam-text">
+              <h2>{exam.title}{!exam.published && <span className="badge">Concept</span>}</h2>
+              <p className="muted">
+                {cert ? `Geslaagd${best ? ` met ${best.score_pct}%` : ""}. Je certificaat staat klaar.`
+                  : best ? `Je beste score tot nu toe: ${best.score_pct}%. Je hebt ${exam.pass_pct}% nodig.`
+                  : `Rond de opleiding af met de toets. Bij ${exam.pass_pct}% goed krijg je een certificaat.`}
+              </p>
+            </div>
+            <div className="exam-actions">
+              {cert?.code && <Link className="btn" href={`/certificaat/${cert.code}`}>Bekijk certificaat</Link>}
+              {!cert && <Link className="btn" href={`/toets/${exam.id}`}>{best ? "Opnieuw proberen" : "Start de toets"}</Link>}
+            </div>
+          </section>
+        )}
       </main>
     </>
   );
