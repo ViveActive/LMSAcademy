@@ -5,6 +5,7 @@ import { requireUser } from "@/lib/user";
 import { getCourse, getLesson, myProgress } from "@/lib/academy";
 import { bodyBlocks, fileKind, nextLesson, orderLessons, videoEmbedUrl } from "@/lib/lesson-utils";
 import { completeLesson } from "./actions";
+import { VideoFrame } from "../../protected-video";
 
 export const instant = false;
 
@@ -72,11 +73,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
         <h1>{lesson.title}</h1>
         {!lesson.published && <p className="badge warn">Concept: alleen zichtbaar voor beheerders</p>}
 
-        {embed && (
-          <div className="video">
-            <iframe src={embed} title={lesson.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen loading="lazy" />
-          </div>
-        )}
+        {embed && <VideoFrame src={embed} title={lesson.title} />}
 
         {fk === "afbeelding" && fileUrl && (
           <figure className="lesson-media">

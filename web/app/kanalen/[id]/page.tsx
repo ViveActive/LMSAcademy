@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Topbar from "../../topbar";
+import { ProtectedVideo, VideoFrame } from "../../protected-video";
 import { requireUser } from "@/lib/user";
 import { isAdmin } from "@/lib/academy";
 import { canPost, getChannel, getFeed, type Post } from "@/lib/community";
@@ -111,13 +112,9 @@ function PostCard({ post: p, channelId, userId, admin, now }: { post: Post; chan
         // eslint-disable-next-line @next/next/no-img-element -- tijdelijke link uit Supabase Storage
         <img src={p.media_url} alt="" className="post-media" loading="lazy" />
       )}
-      {p.media_url && p.media_kind === "video" && <video src={p.media_url} controls preload="metadata" className="post-media" />}
+      {p.media_url && p.media_kind === "video" && <ProtectedVideo src={p.media_url} className="post-media" />}
       {p.media_url && p.media_kind === "audio" && <audio src={p.media_url} controls preload="metadata" className="post-audio" />}
-      {embed && (
-        <div className="video post-media">
-          <iframe src={embed} title="Video" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen loading="lazy" />
-        </div>
-      )}
+      {embed && <VideoFrame src={embed} className="post-media" />}
 
       <Reactions post={p} channelId={channelId} />
       <Comments post={p} channelId={channelId} userId={userId} admin={admin} now={now} />
@@ -210,12 +207,8 @@ function MoodTile({ post: p, channelId, userId, admin, now }: { post: Post; chan
         // eslint-disable-next-line @next/next/no-img-element -- tijdelijke link uit Supabase Storage
         <img src={p.media_url} alt={p.body ?? ""} loading="lazy" className="mood-media" />
       )}
-      {p.media_url && p.media_kind === "video" && <video src={p.media_url} controls preload="metadata" playsInline className="mood-media" />}
-      {embed && (
-        <div className="video mood-media">
-          <iframe src={embed} title="Video" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen loading="lazy" />
-        </div>
-      )}
+      {p.media_url && p.media_kind === "video" && <ProtectedVideo src={p.media_url} className="mood-media" />}
+      {embed && <VideoFrame src={embed} className="mood-media" />}
       <div className="mood-body">
         {p.body && <p className="mood-caption">{p.body}</p>}
         <p className="mood-meta">
