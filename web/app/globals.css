@@ -481,3 +481,7 @@ main:has(.moodboard) { max-width: 1100px; }
 .channel-row-form, .channel-row > .tools { padding: 0 20px 16px; }
 .channel-row[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: 12px; }
 .new-channel { margin-top: 24px; }
+.field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 560px) { .field-pair { grid-template-columns: 1fr; } }
+.btn.secondary { background: none; color: var(--accent); border: 1px solid var(--accent); }
+.btn.secondary:hover { background: none; color: var(--orange); border-color: var(--orange); }
