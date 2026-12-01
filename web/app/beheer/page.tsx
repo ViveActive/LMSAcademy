@@ -17,7 +17,10 @@ export default async function AdminPage() {
       <main>
         <div className="heading-row">
           <h1>Beheer</h1>
-          <Link href="/beheer/kanalen" className="btn">Community-kanalen</Link>
+          <div className="badges">
+            <Link href="/beheer/toegang" className="btn secondary">Toegangsniveaus</Link>
+            <Link href="/beheer/kanalen" className="btn">Community-kanalen</Link>
+          </div>
         </div>
         <p className="sub">Maak opleidingen aan, zet ze met de pijltjes in de juiste volgorde, vul ze met modules en lessen en bepaal welke groepen ze zien.</p>
 
