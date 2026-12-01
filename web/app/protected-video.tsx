@@ -1,5 +1,7 @@
 "use client";
 
+import YouTubePlayer from "./youtube-player";
+
 // Video's afschermen: geen downloadknop, geen rechtermuisknop-menu en geen
 // links die de leeromgeving verlaten. Helemaal onmogelijk maken kan geen
 // website (een schermopname kan altijd), maar zo is er geen makkelijke route.
@@ -26,6 +28,11 @@ export function ProtectedVideo({ src, className }: VideoProps) {
 // afspelen en schermvullend gaan, maar geen nieuw tabblad openen en de pagina
 // niet wegsturen. Klikken op het YouTube-logo of de titel doet dan niets.
 export function VideoFrame({ src, title, className }: VideoProps) {
+  // YouTube krijgt een eigen bediening: het menu van YouTube zelf
+  // (met "Video-URL kopiëren") is anders niet uit te zetten.
+  if (src.startsWith("https://www.youtube-nocookie.com/embed/")) {
+    return <YouTubePlayer src={src} title={title} className={className} />;
+  }
   return (
     <div className={className ? `video ${className}` : "video"} onContextMenu={(e) => e.preventDefault()}>
       <iframe

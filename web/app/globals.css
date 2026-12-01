@@ -529,3 +529,17 @@ main:has(.moodboard) { max-width: 1100px; }
   .login-usps { display: inline-block; text-align: left; margin-bottom: 20px; }
   .login-card-body { padding: 24px 20px 8px; }
 }
+
+/* YouTube met eigen bediening */
+.yt-player .yt-shield { position: absolute; inset: 0 0 48px 0; width: 100%; background: transparent; border: 0; padding: 0; cursor: pointer; display: grid; place-items: center; z-index: 1; }
+.yt-player .yt-shield.yt-cover { inset: 0; background: rgba(0,0,0,.35); }
+.yt-player.is-playing .yt-shield { inset: 0; }
+.yt-bigplay { width: 72px; height: 72px; border-radius: 50%; background: rgba(21,37,54,.85); color: #fff; font-size: 28px; display: grid; place-items: center; padding-left: 5px; }
+.yt-player .yt-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 48px; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 0 12px; background: linear-gradient(transparent, rgba(0,0,0,.75)); color: #fff; transition: opacity .2s; }
+.yt-player.is-playing .yt-bar { opacity: 0; }
+.yt-player.is-playing:hover .yt-bar, .yt-player .yt-bar:focus-within { opacity: 1; }
+.yt-bar button { background: none; border: 0; color: #fff; font-size: 16px; cursor: pointer; padding: 6px; min-width: 32px; }
+.yt-bar button:disabled { opacity: .5; cursor: default; }
+.yt-bar input[type="range"] { flex: 1; accent-color: #e9761f; }
+.yt-time { font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.yt-player:fullscreen { padding-top: 0; border-radius: 0; }
