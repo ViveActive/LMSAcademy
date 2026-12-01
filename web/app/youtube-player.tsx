@@ -72,7 +72,6 @@ export default function YouTubePlayer({ src, title, className }: { src: string; 
     u.searchParams.set("disablekb", "1");
     u.searchParams.set("fs", "0");
     u.searchParams.set("enablejsapi", "1");
-    if (typeof window !== "undefined") u.searchParams.set("origin", window.location.origin);
     return u.toString();
   })();
 
