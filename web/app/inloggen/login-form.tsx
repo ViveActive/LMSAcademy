@@ -56,16 +56,16 @@ export default function LoginForm() {
 
   return (
     <form onSubmit={onSubmit}>
-      <label htmlFor="email">E-mailadres</label>
-      <input id="email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+      <label htmlFor="email">E-mail</label>
+      <input id="email" type="email" required autoComplete="email" placeholder="naam@voorbeeld.nl" value={email} onChange={(e) => setEmail(e.target.value)} />
       <label htmlFor="password">Wachtwoord</label>
       <input id="password" type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-      <button type="submit" disabled={busy}>Inloggen</button>
-      <p className="note">
-        <button type="button" className="link" onClick={sendLink} disabled={busy}>
-          Eerste keer, of wachtwoord vergeten? Stuur me een inloglink
-        </button>
-      </p>
+      <button type="submit" className="login-submit" disabled={busy}>Inloggen</button>
+      <p className="login-or"><span>of</span></p>
+      <button type="button" className="login-alt" onClick={sendLink} disabled={busy}>
+        ✉︎ Stuur me een inloglink
+      </button>
+      <p className="note login-hint">Eerste keer of wachtwoord vergeten? Vul je e-mail in en vraag een inloglink aan.</p>
       {msg && <p className={msg.error ? "msg error" : "msg"} role="status">{msg.text}</p>}
     </form>
   );
