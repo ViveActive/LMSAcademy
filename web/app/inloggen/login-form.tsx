@@ -36,10 +36,13 @@ export default function LoginForm() {
     }
     setBusy(true);
     setMsg(null);
-    const { error } = await createClient().auth.signInWithOtp({
+    const supabase = createClient();
+    // Alleen leden en beheerders krijgen een link; voor hen mag er bij de eerste keer een account worden aangemaakt.
+    const { data: known } = await supabase.rpc("may_request_login", { p_email: email });
+    const { error } = !known ? { error: null } : await supabase.auth.signInWithOtp({
       email,
       options: {
-        shouldCreateUser: false,
+        shouldCreateUser: true,
         emailRedirectTo: `${window.location.origin}/auth/callback?next=/wachtwoord`,
       },
     });
@@ -47,22 +50,22 @@ export default function LoginForm() {
     setMsg(
       error
         ? { text: "Dat lukte niet. Probeer het over een paar minuten opnieuw.", error: true }
-        : { text: "Check je mail. Met de link log je in en kies je een nieuw wachtwoord.", error: false },
+        : { text: "Hoort dit adres bij de academy, dan staat er zo een mail klaar. Met de link log je in en kies je een wachtwoord.", error: false },
     );
   }
 
   return (
     <form onSubmit={onSubmit}>
-      <label htmlFor="email">E-mailadres</label>
-      <input id="email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+      <label htmlFor="email">E-mail</label>
+      <input id="email" type="email" required autoComplete="email" placeholder="naam@voorbeeld.nl" value={email} onChange={(e) => setEmail(e.target.value)} />
       <label htmlFor="password">Wachtwoord</label>
       <input id="password" type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-      <button type="submit" disabled={busy}>Inloggen</button>
-      <p className="note">
-        <button type="button" className="link" onClick={sendLink} disabled={busy}>
-          Wachtwoord vergeten of nog geen wachtwoord? Stuur me een inloglink
-        </button>
-      </p>
+      <button type="submit" className="login-submit" disabled={busy}>Inloggen</button>
+      <p className="login-or"><span>of</span></p>
+      <button type="button" className="login-alt" onClick={sendLink} disabled={busy}>
+        ✉︎ Stuur me een inloglink
+      </button>
+      <p className="note login-hint">Eerste keer of wachtwoord vergeten? Vul je e-mail in en vraag een inloglink aan.</p>
       {msg && <p className={msg.error ? "msg error" : "msg"} role="status">{msg.text}</p>}
     </form>
   );

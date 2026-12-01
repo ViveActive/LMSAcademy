@@ -1,21 +1,38 @@
 import Image from "next/image";
 import { Suspense } from "react";
+import { createClient } from "@/lib/supabase/server";
+import { loginContent } from "@/lib/site-content";
 import LoginForm from "./login-form";
 
+export const instant = false;
 export const metadata = { title: "Inloggen · Mastertrainer Academy" };
 
-export default function LoginPage() {
+// Inlogpagina: sfeerfoto met de belofte van de academy links, inlogkaart rechts.
+// Teksten en foto zijn aan te passen in Beheer > Inlogpagina.
+export default async function LoginPage() {
+  const c = await loginContent(await createClient());
+  const bg = c.photoUrl ? { backgroundImage: `linear-gradient(90deg, rgba(10,16,24,.78), rgba(10,16,24,.35) 60%, rgba(10,16,24,.55)), url("${c.photoUrl}")` } : undefined;
   return (
-    <main>
-      <div className="card narrow">
-        <Image src="/logo.png" alt="Mastertrainer Academy" width={120} height={120} className="login-logo" priority />
-        <h1>Inloggen</h1>
-        <p className="sub">Mastertrainer Academy</p>
-        <Suspense>
-          <LoginForm />
-        </Suspense>
-      </div>
-      <p className="powered on-light">Powered by <strong>Traqx</strong> software</p>
-    </main>
+    <div className="login-hero" style={bg}>
+      <section className="login-intro">
+        {c.title && <h1>{c.title}</h1>}
+        {c.tagline && <p className="login-tagline">{c.tagline}</p>}
+        {c.points.length > 0 && <ul className="login-usps">{c.points.map((p) => <li key={p}>{p}</li>)}</ul>}
+        {c.pill && <p className="login-pill">{c.pill}</p>}
+      </section>
+
+      <section className="login-card">
+        <header className="login-card-head">
+          <Image src="/logo.png" alt="" width={64} height={64} priority />
+          <span>Mastertrainer<br />Academy</span>
+        </header>
+        <div className="login-card-body">
+          <Suspense>
+            <LoginForm />
+          </Suspense>
+        </div>
+        <p className="powered login-powered">Powered by <strong>Traqx</strong> software</p>
+      </section>
+    </div>
   );
 }

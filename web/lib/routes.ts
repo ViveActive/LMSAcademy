@@ -1,5 +1,5 @@
 // Pagina's die zonder login bereikbaar zijn.
-const PUBLIC_PATHS = ["/inloggen", "/auth/callback"];
+const PUBLIC_PATHS = ["/inloggen", "/auth/callback", "/aanmelden"];
 
 export function isPublicPath(pathname: string): boolean {
   return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"));
