@@ -11,6 +11,7 @@ const URL_ = "/beheer/kanalen";
 function text(fd: FormData, key: string, max = 200): string {
   return String(fd.get(key) ?? "").trim().slice(0, max);
 }
+const layout = (fd: FormData) => (fd.get("layout") === "moodboard" ? "moodboard" : "chat");
 function fail(what: string, error: { message: string } | null): never {
   throw new Error(`${what} lukte niet${error ? `: ${error.message}` : ""}`);
 }
@@ -38,7 +39,7 @@ export async function createChannel(fd: FormData) {
   if (!name) throw new Error("Geef het kanaal een naam");
   const { data: all } = await supabase.from("channels").select("position");
   const { data, error } = await supabase.from("channels").insert({
-    name, description: text(fd, "description", 500) || null, members_can_post: fd.get("members_can_post") === "on",
+    name, description: text(fd, "description", 500) || null, members_can_post: fd.get("members_can_post") === "on", layout: layout(fd),
     position: nextPosition((all ?? []).map((c) => c.position as number)),
   }).select("id").single();
   if (error || !data) fail("Kanaal aanmaken", error);
@@ -52,7 +53,7 @@ export async function updateChannel(fd: FormData) {
   const name = text(fd, "name");
   if (!isUuid(id) || !name) throw new Error("Geef het kanaal een naam");
   const { error } = await supabase.from("channels").update({
-    name, description: text(fd, "description", 500) || null, members_can_post: fd.get("members_can_post") === "on",
+    name, description: text(fd, "description", 500) || null, members_can_post: fd.get("members_can_post") === "on", layout: layout(fd),
   }).eq("id", id);
   if (error) fail("Kanaal opslaan", error);
   await setGroups(supabase, id, new Set(fd.getAll("group_id").map(String)));

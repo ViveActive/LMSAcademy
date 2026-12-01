@@ -29,7 +29,7 @@ export default async function ChannelsPage() {
             {channels.map((c) => (
               <li key={c.id}>
                 <Link href={`/kanalen/${c.id}`} className="card row channel-row">
-                  <span className="channel-icon" aria-hidden="true">#</span>
+                  <span className="channel-icon" aria-hidden="true">{c.layout === "moodboard" ? "▦" : "#"}</span>
                   <div className="grow">
                     <span className="title">{c.name}</span>
                     {c.description && <p className="muted small">{c.description}</p>}

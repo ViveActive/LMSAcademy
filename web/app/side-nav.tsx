@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
-type Props = { email: string; admin: boolean; channels: { id: string; name: string }[] };
+type Props = { email: string; admin: boolean; channels: { id: string; name: string; layout: string }[] };
 
 export default function SideNav({ email, admin, channels }: Props) {
   const path = usePathname();
@@ -41,7 +41,7 @@ export default function SideNav({ email, admin, channels }: Props) {
         ) : (
           channels.map((c) => (
             <Link key={c.id} href={`/kanalen/${c.id}`} aria-current={current(`/kanalen/${c.id}`)} className="channel-link">
-              <span aria-hidden="true">#</span> {c.name}
+              <span aria-hidden="true">{c.layout === "moodboard" ? "▦" : "#"}</span> {c.name}
             </Link>
           ))
         )}

@@ -29,6 +29,7 @@ export default async function ChannelPage({ params, searchParams }: {
   if (!channel) notFound();
   const { posts, more } = await getFeed(supabase, id, userId, before);
   const now = new Date();
+  const moodboard = channel.layout === "moodboard";
 
   return (
     <>
@@ -40,7 +41,8 @@ export default async function ChannelPage({ params, searchParams }: {
         {!before && <Refresher />}
 
         {!before && (mayPost ? (
-          <Composer channelId={id} userId={userId} placeholder={`Deel iets met ${channel.name}…`} />
+          <Composer channelId={id} userId={userId} moodboard={moodboard}
+            placeholder={moodboard ? "Korte omschrijving bij je foto of video…" : `Deel iets met ${channel.name}…`} />
         ) : (
           <p className="note">In dit kanaal plaatst de academy de berichten. Jij kunt reageren en een emoji geven.</p>
         ))}
@@ -48,10 +50,10 @@ export default async function ChannelPage({ params, searchParams }: {
         {posts.length === 0 ? (
           <div className="card"><p className="muted">{before ? "Geen oudere berichten." : "Nog geen berichten. Plaats het eerste!"}</p></div>
         ) : (
-          <ul className="feed">
-            {posts.map((p) => (
-              <PostCard key={p.id} post={p} channelId={id} userId={userId} admin={admin} now={now} />
-            ))}
+          <ul className={moodboard ? "moodboard" : "feed"}>
+            {posts.map((p) => (moodboard
+              ? <MoodTile key={p.id} post={p} channelId={id} userId={userId} admin={admin} now={now} />
+              : <PostCard key={p.id} post={p} channelId={id} userId={userId} admin={admin} now={now} />))}
           </ul>
         )}
 
@@ -86,7 +88,6 @@ function Body({ text }: { text: string | null }) {
 function PostCard({ post: p, channelId, userId, admin, now }: { post: Post; channelId: string; userId: string; admin: boolean; now: Date }) {
   const embed = p.video_url ? videoEmbedUrl(p.video_url, "") : null;
   const mayDelete = admin || p.author_user === userId;
-  const used = new Set(p.reactions.map((r) => r.emoji));
   return (
     <li className="card post">
       <header className="post-head">
@@ -118,7 +119,16 @@ function PostCard({ post: p, channelId, userId, admin, now }: { post: Post; chan
         </div>
       )}
 
-      <div className="reactions">
+      <Reactions post={p} channelId={channelId} />
+      <Comments post={p} channelId={channelId} userId={userId} admin={admin} now={now} />
+    </li>
+  );
+}
+
+function Reactions({ post: p, channelId, compact = false }: { post: Post; channelId: string; compact?: boolean }) {
+  const used = new Set(p.reactions.map((r) => r.emoji));
+  return (
+      <div className={compact ? "reactions compact" : "reactions"}>
         {p.reactions.map((r) => (
           <form key={r.emoji} action={toggleReaction}>
             <input type="hidden" name="channel_id" value={channelId} />
@@ -143,12 +153,18 @@ function PostCard({ post: p, channelId, userId, admin, now }: { post: Post; chan
             ))}
           </div>
         </details>
-        {p.comments.length > 0 && (
+        {!compact && p.comments.length > 0 && (
           <span className="muted small comment-count">
             {p.comments.length === 1 ? "1 reactie" : `${p.comments.length} reacties`}
           </span>
         )}
       </div>
+  );
+}
+
+function Comments({ post: p, channelId, userId, admin, now }: { post: Post; channelId: string; userId: string; admin: boolean; now: Date }) {
+  return (
+    <>
 
       {p.comments.length > 0 && (
         <ul className="comments">
@@ -180,6 +196,45 @@ function PostCard({ post: p, channelId, userId, admin, now }: { post: Post; chan
         <input name="body" required maxLength={2000} placeholder="Schrijf een reactie…" aria-label="Reactie" autoComplete="off" />
         <button type="submit" className="secondary">Reageer</button>
       </form>
+    </>
+  );
+}
+
+// Moodboard: foto of video groot, daaronder de korte omschrijving, emoji's en (ingeklapt) de reacties.
+function MoodTile({ post: p, channelId, userId, admin, now }: { post: Post; channelId: string; userId: string; admin: boolean; now: Date }) {
+  const embed = p.video_url ? videoEmbedUrl(p.video_url, "") : null;
+  const mayDelete = admin || p.author_user === userId;
+  return (
+    <li className="card mood">
+      {p.media_url && p.media_kind === "afbeelding" && (
+        // eslint-disable-next-line @next/next/no-img-element -- tijdelijke link uit Supabase Storage
+        <img src={p.media_url} alt={p.body ?? ""} loading="lazy" className="mood-media" />
+      )}
+      {p.media_url && p.media_kind === "video" && <video src={p.media_url} controls preload="metadata" playsInline className="mood-media" />}
+      {embed && (
+        <div className="video mood-media">
+          <iframe src={embed} title="Video" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen loading="lazy" />
+        </div>
+      )}
+      <div className="mood-body">
+        {p.body && <p className="mood-caption">{p.body}</p>}
+        <p className="mood-meta">
+          <span className={p.author_admin ? "avatar small academy" : "avatar small"} aria-hidden="true">{initials(p.author_name)}</span>
+          <span><strong>{p.author_name}</strong> · {postTime(p.created_at, now)}</span>
+          {mayDelete && (
+            <form action={deletePost}>
+              <input type="hidden" name="channel_id" value={channelId} />
+              <input type="hidden" name="post_id" value={p.id} />
+              <button type="submit" className="link danger small" aria-label="Verwijderen" title="Verwijderen">✕</button>
+            </form>
+          )}
+        </p>
+        <Reactions post={p} channelId={channelId} compact />
+        <details className="mood-comments">
+          <summary>{p.comments.length === 0 ? "Reageer" : p.comments.length === 1 ? "1 reactie" : `${p.comments.length} reacties`}</summary>
+          <Comments post={p} channelId={channelId} userId={userId} admin={admin} now={now} />
+        </details>
+      </div>
     </li>
   );
 }

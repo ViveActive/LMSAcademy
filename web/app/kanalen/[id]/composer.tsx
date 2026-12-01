@@ -6,7 +6,8 @@ import { MEDIA_LABEL, POST_MEDIA, type MediaKind } from "@/lib/community-utils";
 import { createPost } from "../actions";
 
 // Nieuw bericht: tekst, plus een foto, video of geluid (rechtstreeks naar de opslag) of een YouTube/Vimeo-link.
-export default function Composer({ channelId, userId, placeholder }: { channelId: string; userId: string; placeholder: string }) {
+export default function Composer({ channelId, userId, placeholder, moodboard = false }: { channelId: string; userId: string; placeholder: string; moodboard?: boolean }) {
+  const types = moodboard ? Object.fromEntries(Object.entries(POST_MEDIA).filter(([, t]) => t.kind !== "audio")) : POST_MEDIA;
   const form = useRef<HTMLFormElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const [media, setMedia] = useState<{ path: string; kind: MediaKind; preview: string } | null>(null);
@@ -25,8 +26,8 @@ export default function Composer({ channelId, userId, placeholder }: { channelId
   }, null);
 
   async function upload(file: File) {
-    const type = POST_MEDIA[file.type];
-    if (!type) return setStatus({ text: "Kies een foto (jpg, png, webp, gif), video (mp4, mov, webm) of geluid (mp3, m4a, wav, ogg).", error: true });
+    const type = types[file.type];
+    if (!type) return setStatus({ text: moodboard ? "Kies een foto (jpg, png, webp, gif) of video (mp4, mov, webm)." : "Kies een foto (jpg, png, webp, gif), video (mp4, mov, webm) of geluid (mp3, m4a, wav, ogg).", error: true });
     if (file.size > type.max) {
       return setStatus({
         text: type.kind === "video"
@@ -49,7 +50,7 @@ export default function Composer({ channelId, userId, placeholder }: { channelId
     <form ref={form} action={action} className="card composer">
       <input type="hidden" name="channel_id" value={channelId} />
       <input type="hidden" name="media_path" value={media?.path ?? ""} />
-      <textarea name="body" rows={3} maxLength={5000} placeholder={placeholder} aria-label="Bericht" />
+      <textarea name="body" rows={moodboard ? 2 : 3} maxLength={moodboard ? 280 : 5000} placeholder={placeholder} aria-label={moodboard ? "Korte omschrijving" : "Bericht"} />
 
       {media && (
         <div className="composer-media">
@@ -69,11 +70,11 @@ export default function Composer({ channelId, userId, placeholder }: { channelId
       )}
 
       <div className="composer-bar">
-        <label className="attach" title="Foto, video of geluid toevoegen">
+        <label className="attach" title={moodboard ? "Foto of video toevoegen" : "Foto, video of geluid toevoegen"}>
           <input ref={fileInput} type="file" hidden disabled={busy || pending}
-            accept={Object.keys(POST_MEDIA).join(",")}
+            accept={Object.keys(types).join(",")}
             onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f); }} />
-          <span aria-hidden="true">📎</span> Foto, video of geluid
+          <span aria-hidden="true">📎</span> {moodboard ? "Foto of video" : "Foto, video of geluid"}
         </label>
         {!showLink && (
           <button type="button" className="link" onClick={() => setShowLink(true)}>▶ Videolink</button>

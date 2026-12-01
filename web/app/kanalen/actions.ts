@@ -28,6 +28,12 @@ export async function createPost(_prev: { error?: string; ok?: number } | null, 
   if (videoUrl && !videoEmbedUrl(videoUrl, "")) return { error: "Plak een link naar YouTube of Vimeo." };
   if (!body && !mediaPath && !videoUrl) return { error: "Schrijf iets of voeg een foto, video of geluid toe." };
 
+  const { data: ch } = await supabase.from("channels").select("layout").eq("id", channelId).maybeSingle();
+  if (ch?.layout === "moodboard") {
+    if (!(mediaKind === "afbeelding" || mediaKind === "video" || videoUrl)) return { error: "Voeg een foto of video toe." };
+    if (body.length > 280) return { error: "Houd de omschrijving kort (maximaal 280 tekens)." };
+  }
+
   const { error } = await supabase.from("posts").insert({
     channel_id: channelId, body: body || null, media_path: mediaPath || null, media_kind: mediaKind, video_url: videoUrl || null,
   });

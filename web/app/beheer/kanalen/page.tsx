@@ -6,13 +6,13 @@ import { createChannel, createGroupChannels, deleteChannel, updateChannel } from
 export const instant = false;
 export const metadata = { title: "Community beheren · Mastertrainer Academy" };
 
-type Row = { id: string; name: string; description: string | null; members_can_post: boolean };
+type Row = { id: string; name: string; description: string | null; members_can_post: boolean; layout: string };
 
 export default async function AdminChannelsPage({ searchParams }: { searchParams: Promise<{ opgeslagen?: string }> }) {
   const { opgeslagen } = await searchParams;
   const { supabase, email } = await requireAdmin();
   const [channels, groups, links, counts] = await Promise.all([
-    supabase.from("channels").select("id, name, description, members_can_post").order("position").order("name"),
+    supabase.from("channels").select("id, name, description, members_can_post, layout").order("position").order("name"),
     supabase.from("groups").select("id, name").eq("hidden", false).order("name"),
     supabase.from("channel_groups").select("channel_id, group_id"),
     supabase.from("posts").select("channel_id"),
@@ -62,13 +62,18 @@ export default async function AdminChannelsPage({ searchParams }: { searchParams
             <form action={updateChannel}>
               <input type="hidden" name="channel_id" value={c.id} />
               <div className="heading-row">
-                <h2># {c.name}</h2>
+                <h2>{c.layout === "moodboard" ? "▦" : "#"} {c.name}</h2>
                 <Link href={`/kanalen/${c.id}`} className="small">Open kanaal ({posts.get(c.id) ?? 0} berichten)</Link>
               </div>
               <label htmlFor={`n-${c.id}`}>Naam</label>
               <input id={`n-${c.id}`} name="name" defaultValue={c.name} required maxLength={200} />
               <label htmlFor={`d-${c.id}`}>Omschrijving</label>
               <input id={`d-${c.id}`} name="description" defaultValue={c.description ?? ""} maxLength={500} />
+              <label htmlFor={`l-${c.id}`}>Weergave</label>
+              <select id={`l-${c.id}`} name="layout" defaultValue={c.layout}>
+                <option value="chat">Chat: berichten onder elkaar</option>
+                <option value="moodboard">Moodboard: foto&apos;s en video&apos;s in een raster</option>
+              </select>
               <label className="checkbox"><input type="checkbox" name="members_can_post" defaultChecked={c.members_can_post} /> Leden mogen zelf berichten plaatsen</label>
               <label>Groepen</label>
               {groupChecks(linked.get(c.id) ?? new Set())}
@@ -87,6 +92,11 @@ export default async function AdminChannelsPage({ searchParams }: { searchParams
           <input id="name" name="name" required maxLength={200} placeholder="Bijvoorbeeld: Mastertrainers 2027" />
           <label htmlFor="description">Omschrijving</label>
           <input id="description" name="description" maxLength={500} placeholder="Waar gaat dit kanaal over?" />
+          <label htmlFor="layout">Weergave</label>
+          <select id="layout" name="layout" defaultValue="chat">
+            <option value="chat">Chat: berichten onder elkaar</option>
+            <option value="moodboard">Moodboard: foto&apos;s en video&apos;s in een raster</option>
+          </select>
           <label className="checkbox"><input type="checkbox" name="members_can_post" defaultChecked /> Leden mogen zelf berichten plaatsen</label>
           <label>Groepen</label>
           {groupChecks(new Set())}
