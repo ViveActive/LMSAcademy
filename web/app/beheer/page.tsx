@@ -18,6 +18,7 @@ export default async function AdminPage() {
         <div className="heading-row">
           <h1>Beheer</h1>
           <div className="badges">
+            <Link href="/beheer/inlogpagina" className="btn secondary">Inlogpagina</Link>
             <Link href="/beheer/toegang" className="btn secondary">Toegangsniveaus</Link>
             <Link href="/beheer/kanalen" className="btn">Community-kanalen</Link>
           </div>

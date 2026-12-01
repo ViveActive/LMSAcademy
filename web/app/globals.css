@@ -498,8 +498,8 @@ main:has(.moodboard) { max-width: 1100px; }
 .login-hero {
   min-height: 100vh; display: flex; align-items: center; justify-content: space-between; gap: 48px;
   padding: 48px max(24px, 8vw); box-sizing: border-box;
-  background: linear-gradient(90deg, rgba(10, 16, 24, 0.78), rgba(10, 16, 24, 0.35) 60%, rgba(10, 16, 24, 0.55)),
-              url("/inloggen.jpg") center / cover no-repeat, linear-gradient(135deg, #0d1620, var(--navy) 55%, #24405f);
+  background: linear-gradient(135deg, #0d1620, var(--navy) 55%, #24405f);
+  background-size: cover; background-position: center; background-color: #0d1620;
   color: #fff;
 }
 .login-intro { max-width: 520px; }
