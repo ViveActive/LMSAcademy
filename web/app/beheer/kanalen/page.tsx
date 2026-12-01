@@ -8,8 +8,8 @@ export const metadata = { title: "Community beheren · Mastertrainer Academy" };
 
 type Row = { id: string; name: string; description: string | null; members_can_post: boolean; layout: string };
 
-export default async function AdminChannelsPage({ searchParams }: { searchParams: Promise<{ opgeslagen?: string }> }) {
-  const { opgeslagen } = await searchParams;
+export default async function AdminChannelsPage({ searchParams }: { searchParams: Promise<{ opgeslagen?: string; open?: string }> }) {
+  const { opgeslagen, open } = await searchParams;
   const { supabase, email } = await requireAdmin();
   const [channels, groups, links, counts] = await Promise.all([
     supabase.from("channels").select("id, name, description, members_can_post, layout").order("position").order("name"),
@@ -58,13 +58,15 @@ export default async function AdminChannelsPage({ searchParams }: { searchParams
         )}
 
         {rows.map((c) => (
-          <section key={c.id} id={`kanaal-${c.id}`} className="card section">
-            <form action={updateChannel}>
+          <details key={c.id} id={`kanaal-${c.id}`} className="card channel-row" open={open === c.id}>
+            <summary>
+              <span className="channel-row-name">{c.layout === "moodboard" ? "▦" : "#"} {c.name}</span>
+              <span className="muted small">{(posts.get(c.id) ?? 0) === 1 ? "1 bericht" : `${posts.get(c.id) ?? 0} berichten`}</span>
+              <span className="channel-row-edit" aria-label="Bewerken" title="Bewerken">✎</span>
+            </summary>
+            <form action={updateChannel} className="channel-row-form">
               <input type="hidden" name="channel_id" value={c.id} />
-              <div className="heading-row">
-                <h2>{c.layout === "moodboard" ? "▦" : "#"} {c.name}</h2>
-                <Link href={`/kanalen/${c.id}`} className="small">Open kanaal ({posts.get(c.id) ?? 0} berichten)</Link>
-              </div>
+              <p className="small"><Link href={`/kanalen/${c.id}`}>Open kanaal</Link></p>
               <label htmlFor={`n-${c.id}`}>Naam</label>
               <input id={`n-${c.id}`} name="name" defaultValue={c.name} required maxLength={200} />
               <label htmlFor={`d-${c.id}`}>Omschrijving</label>
@@ -83,10 +85,10 @@ export default async function AdminChannelsPage({ searchParams }: { searchParams
               <input type="hidden" name="channel_id" value={c.id} />
               <button type="submit" className="link danger">Kanaal met alle berichten verwijderen</button>
             </form>
-          </section>
+          </details>
         ))}
 
-        <form action={createChannel} className="card section">
+        <form action={createChannel} className="card section new-channel">
           <h2>Nieuw kanaal</h2>
           <label htmlFor="name">Naam</label>
           <input id="name" name="name" required maxLength={200} placeholder="Bijvoorbeeld: Mastertrainers 2027" />

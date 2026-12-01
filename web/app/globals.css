@@ -470,3 +470,14 @@ main:has(.moodboard) { max-width: 1100px; }
 .mood-comments .comment-form { margin-top: 8px; }
 .mood-comments .comment-form input { padding: 6px 12px; font-size: 14px; }
 .mood-comments .comment-form button { padding: 6px 12px; font-size: 14px; }
+
+/* Beheer community: kanalen als inklapbare regel */
+.channel-row { padding: 0; margin-bottom: 10px; }
+.channel-row > summary { display: flex; align-items: center; gap: 12px; padding: 14px 20px; cursor: pointer; list-style: none; }
+.channel-row > summary::-webkit-details-marker { display: none; }
+.channel-row-name { flex: 1; font-weight: 600; font-size: 16px; }
+.channel-row-edit { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; color: var(--muted); font-size: 16px; }
+.channel-row > summary:hover .channel-row-edit, .channel-row[open] .channel-row-edit { background: var(--bg); color: var(--accent); }
+.channel-row-form, .channel-row > .tools { padding: 0 20px 16px; }
+.channel-row[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+.new-channel { margin-top: 24px; }
