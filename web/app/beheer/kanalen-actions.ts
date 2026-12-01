@@ -44,7 +44,7 @@ export async function createChannel(fd: FormData) {
   }).select("id").single();
   if (error || !data) fail("Kanaal aanmaken", error);
   await setGroups(supabase, data.id as string, new Set(fd.getAll("group_id").map(String)));
-  redirect(`${URL_}?opgeslagen=1#kanaal-${data.id}`);
+  redirect(`${URL_}?opgeslagen=1&open=${data.id}#kanaal-${data.id}`);
 }
 
 export async function updateChannel(fd: FormData) {
@@ -57,7 +57,7 @@ export async function updateChannel(fd: FormData) {
   }).eq("id", id);
   if (error) fail("Kanaal opslaan", error);
   await setGroups(supabase, id, new Set(fd.getAll("group_id").map(String)));
-  redirect(`${URL_}?opgeslagen=1#kanaal-${id}`);
+  redirect(`${URL_}?opgeslagen=1&open=${id}#kanaal-${id}`);
 }
 
 export async function deleteChannel(fd: FormData) {
