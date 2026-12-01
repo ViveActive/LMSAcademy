@@ -4,7 +4,8 @@ import { summarizeReactions, type MediaKind, type ReactionSummary } from "./comm
 
 // Kanalen en berichten. RLS bepaalt welke kanalen iemand ziet: die van de eigen groepen (beheerders alles).
 
-export type Channel = { id: string; name: string; description: string | null; members_can_post: boolean; position: number };
+export type Layout = "chat" | "moodboard";
+export type Channel = { id: string; name: string; description: string | null; members_can_post: boolean; position: number; layout: Layout };
 
 export type Comment = { id: string; author_user: string; author_name: string; author_admin: boolean; body: string; created_at: string };
 
@@ -27,7 +28,7 @@ export const PAGE_SIZE = 20;
 
 export async function listChannels(sb: SupabaseClient): Promise<Channel[]> {
   const { data, error } = await sb.from("channels")
-    .select("id, name, description, members_can_post, position").order("position").order("name");
+    .select("id, name, description, members_can_post, position, layout").order("position").order("name");
   if (error) throw error;
   return (data ?? []) as Channel[];
 }
@@ -45,7 +46,7 @@ export async function lastPostTimes(sb: SupabaseClient, ids: string[]): Promise<
 
 export async function getChannel(sb: SupabaseClient, id: string): Promise<Channel | null> {
   const { data } = await sb.from("channels")
-    .select("id, name, description, members_can_post, position").eq("id", id).maybeSingle();
+    .select("id, name, description, members_can_post, position, layout").eq("id", id).maybeSingle();
   return (data as Channel | null) ?? null;
 }
 

@@ -26,7 +26,6 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
         <div className="heading-row">
           <div>
             <h1>Mijn opleidingen</h1>
-            <p className="sub">Ingelogd als {email}</p>
           </div>
           {courses.length > 0 && (
             <nav className="view-toggle" aria-label="Weergave">
