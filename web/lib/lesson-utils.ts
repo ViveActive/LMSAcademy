@@ -37,6 +37,10 @@ export type ModuleRow = { id: string; name: string; position: number | null; req
 
 export type ProgressRow = { lesson_id: string; completed_at: string | null };
 
+// Spelerinstellingen: zo min mogelijk verwijzingen naar YouTube of Vimeo zelf.
+const YT = "rel=0&modestbranding=1&iv_load_policy=3&playsinline=1";
+const VIMEO = "title=0&byline=0&portrait=0&dnt=1";
+
 // Video: een Bunny Stream-id (met bibliotheek-id) of een link naar YouTube of Vimeo.
 export function videoEmbedUrl(videoId: string | null, bunnyLibraryId: string): string | null {
   const v = (videoId ?? "").trim();
@@ -53,15 +57,15 @@ export function videoEmbedUrl(videoId: string | null, bunnyLibraryId: string): s
     const host = url.hostname.replace(/^www\./, "");
     if (host === "youtube.com" || host === "m.youtube.com") {
       const id = url.searchParams.get("v");
-      return id && /^[\w-]{6,20}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : null;
+      return id && /^[\w-]{6,20}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}?${YT}` : null;
     }
     if (host === "youtu.be") {
       const id = url.pathname.slice(1);
-      return /^[\w-]{6,20}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : null;
+      return /^[\w-]{6,20}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}?${YT}` : null;
     }
     if (host === "vimeo.com") {
       const id = url.pathname.split("/").filter(Boolean)[0];
-      return id && /^\d+$/.test(id) ? `https://player.vimeo.com/video/${id}` : null;
+      return id && /^\d+$/.test(id) ? `https://player.vimeo.com/video/${id}?${VIMEO}` : null;
     }
     if (host === "iframe.mediadelivery.net" || host === "player.mediadelivery.net") {
       return url.protocol === "https:" ? url.toString() : null;

@@ -10,9 +10,9 @@ test("video: Bunny-id, YouTube, Vimeo en onbekende links", () => {
   const bunny = "0f8e1a2b-3c4d-4e5f-8a9b-0c1d2e3f4a5b";
   assert.equal(videoEmbedUrl(bunny, "12345"), `https://iframe.mediadelivery.net/embed/12345/${bunny}`);
   assert.equal(videoEmbedUrl(bunny, ""), null);
-  assert.equal(videoEmbedUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ", ""), "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ");
-  assert.equal(videoEmbedUrl("https://youtu.be/dQw4w9WgXcQ", ""), "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ");
-  assert.equal(videoEmbedUrl("https://vimeo.com/76979871", ""), "https://player.vimeo.com/video/76979871");
+  assert.equal(videoEmbedUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ", ""), "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0&modestbranding=1&iv_load_policy=3&playsinline=1");
+  assert.equal(videoEmbedUrl("https://youtu.be/dQw4w9WgXcQ", ""), "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0&modestbranding=1&iv_load_policy=3&playsinline=1");
+  assert.equal(videoEmbedUrl("https://vimeo.com/76979871", ""), "https://player.vimeo.com/video/76979871?title=0&byline=0&portrait=0&dnt=1");
   assert.equal(videoEmbedUrl("https://evil.example/x", ""), null);
   assert.equal(videoEmbedUrl("javascript:alert(1)", ""), null);
   assert.equal(videoEmbedUrl(null, "1"), null);
