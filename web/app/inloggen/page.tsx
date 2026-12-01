@@ -11,7 +11,9 @@ export const metadata = { title: "Inloggen · Mastertrainer Academy" };
 // Teksten en foto zijn aan te passen in Beheer > Inlogpagina.
 export default async function LoginPage() {
   const c = await loginContent(await createClient());
-  const bg = c.photoUrl ? { backgroundImage: `linear-gradient(90deg, rgba(10,16,24,.78), rgba(10,16,24,.35) 60%, rgba(10,16,24,.55)), url("${c.photoUrl}")` } : undefined;
+  // Geen eigen foto geüpload in Beheer > Inlogpagina? Dan de standaardfoto.
+  const photo = c.photoUrl ?? "/login-achtergrond.jpg";
+  const bg = { backgroundImage: `linear-gradient(90deg, rgba(10,16,24,.78), rgba(10,16,24,.35) 60%, rgba(10,16,24,.55)), url("${photo}")` };
   return (
     <div className="login-hero" style={bg}>
       <section className="login-intro">
