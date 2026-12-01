@@ -36,10 +36,13 @@ export default function LoginForm() {
     }
     setBusy(true);
     setMsg(null);
-    const { error } = await createClient().auth.signInWithOtp({
+    const supabase = createClient();
+    // Alleen leden en beheerders krijgen een link; voor hen mag er bij de eerste keer een account worden aangemaakt.
+    const { data: known } = await supabase.rpc("may_request_login", { p_email: email });
+    const { error } = !known ? { error: null } : await supabase.auth.signInWithOtp({
       email,
       options: {
-        shouldCreateUser: false,
+        shouldCreateUser: true,
         emailRedirectTo: `${window.location.origin}/auth/callback?next=/wachtwoord`,
       },
     });
@@ -47,7 +50,7 @@ export default function LoginForm() {
     setMsg(
       error
         ? { text: "Dat lukte niet. Probeer het over een paar minuten opnieuw.", error: true }
-        : { text: "Check je mail. Met de link log je in en kies je een nieuw wachtwoord.", error: false },
+        : { text: "Hoort dit adres bij de academy, dan staat er zo een mail klaar. Met de link log je in en kies je een wachtwoord.", error: false },
     );
   }
 
@@ -60,7 +63,7 @@ export default function LoginForm() {
       <button type="submit" disabled={busy}>Inloggen</button>
       <p className="note">
         <button type="button" className="link" onClick={sendLink} disabled={busy}>
-          Wachtwoord vergeten of nog geen wachtwoord? Stuur me een inloglink
+          Eerste keer, of wachtwoord vergeten? Stuur me een inloglink
         </button>
       </p>
       {msg && <p className={msg.error ? "msg error" : "msg"} role="status">{msg.text}</p>}

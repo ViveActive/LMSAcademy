@@ -485,3 +485,11 @@ main:has(.moodboard) { max-width: 1100px; }
 @media (max-width: 560px) { .field-pair { grid-template-columns: 1fr; } }
 .btn.secondary { background: none; color: var(--accent); border: 1px solid var(--accent); }
 .btn.secondary:hover { background: none; color: var(--orange); border-color: var(--orange); }
+.channel-row h3 { font-size: 15px; margin: 8px 0 4px; }
+.channel-row > .channel-row-form + .channel-row-form { border-top: 1px solid var(--line); padding-top: 12px; }
+.copy-link { display: flex; gap: 8px; align-items: center; }
+.copy-link input { flex: 1; margin: 0; }
+.copy-link button { margin: 0; white-space: nowrap; }
+.member-list { list-style: none; padding: 0; margin: 0; max-height: 360px; overflow: auto; }
+.member-list li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.member-list form, .member-list button { margin: 0; }
